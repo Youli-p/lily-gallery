@@ -28,6 +28,21 @@ main{position:relative;z-index:2}
 .story{min-height:90vh;display:grid;place-items:center;text-align:center;padding:60px 16px}
 .line{font-size:clamp(36px,6vw,80px);line-height:1.02;margin:0;max-width:15ch;opacity:0;transform:translateY(30px)}
 .line i{color:var(--pink)}
+/* Text and flower share the screen without overlapping (see WIDE/NARROW in scroll.js):
+   wide screens put the story text on the left and the flower on the right; phones put text up top, flower below. */
+.tag,.doors,.line,.cue{text-shadow:0 0 18px rgba(4,4,8,.9),0 0 4px rgba(4,4,8,.8)}
+/* Hero: the open flower fills the upper part of the screen; the name and links sit along the bottom. */
+.hero{place-items:end center;padding-bottom:max(56px,9vh)}
+@media (min-width:900px){
+ .word{font-size:clamp(64px,10.5vw,180px)}
+ .word span{display:inline}
+ .word span+span{margin-left:.28em}
+ .story{place-items:center start;text-align:left;padding-left:clamp(40px,8vw,140px)}
+ .line{max-width:11ch}
+}
+@media (max-width:899px){
+ .story{place-items:start center;padding-top:16vh}
+}
 .sec{padding:clamp(70px,10vw,130px) 0;position:relative}
 .sec::before{content:"";position:absolute;inset:0;background:rgba(7,7,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:-1;border-top:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}

@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 // ?debug view: orbit around the lily, each part in its own colour with a label,
-// a bloom slider and toggles for glass material / labels / pivot markers.
+// a bloom slider and toggles for real materials / labels / pivot markers.
 export function startDebug(lily) {
   document.body.classList.add('debug', 'ready');
   const { scene, cam, renderer, parts, state } = lily;
@@ -21,7 +21,7 @@ export function startDebug(lily) {
   panel.id = 'dbg';
   panel.innerHTML = `
     <div>bloom <span id="bv">0</span></div><input id="bloom" type="range" min="0" max="1" step="0.01" value="${state.bloom}">
-    <label><input id="glass" type="checkbox"> glass material</label><br>
+    <label><input id="glass" type="checkbox"> real materials</label><br>
     <label><input id="lab" type="checkbox" checked> labels</label>
     <label><input id="piv" type="checkbox" checked> pivots</label>
     <pre id="info" style="white-space:pre-wrap;margin:8px 0 0"></pre>`;
@@ -35,7 +35,7 @@ export function startDebug(lily) {
     parts.forEach((p, i) => {
       p.mesh.material = flat[i];
       const el = document.createElement('div');
-      el.textContent = i + (p.role ? ' ' + p.role : '');
+      el.textContent = p.name;
       Object.assign(el.style, { font: '11px ui-monospace,monospace', color: '#fff', background: 'rgba(0,0,0,.6)', padding: '1px 4px', borderRadius: '3px' });
       const lab = new CSS2DObject(el);
       lab.position.copy(p.center);
@@ -50,7 +50,7 @@ export function startDebug(lily) {
     $('glass').onchange = (e) => parts.forEach((p, i) => { p.mesh.material = e.target.checked ? p.glassMat || flat[i] : flat[i]; });
     $('lab').onchange = (e) => { labels.domElement.style.display = e.target.checked ? '' : 'none'; };
     $('piv').onchange = (e) => markers.forEach((m) => (m.visible = e.target.checked));
-    $('info').textContent = parts.map((p) => `${p.i} ${p.role || ''} f${(p.fold||0).toFixed(2)} c(${p.center.toArray().map((v) => v.toFixed(2)).join(',')})`).join('\n');
+    $('info').textContent = parts.map((p) => `${p.name} (${p.group}) v${p.verts}`).join('\n');
     window.lily = lily;
   });
 
