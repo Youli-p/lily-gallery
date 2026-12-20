@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { scrubLine, playOnEnter, playNow } from './reveal.js';
+import { createHeroArt } from './heroArt.js';
 
 // Where the flower sits in each part of the page. The text never sits on top of the flower:
 // on wide screens the flower moves beside the text, on phones it sits below it.
@@ -36,6 +37,7 @@ export function startSite(lily, { reduce }) {
   const P = matchMedia('(min-width: 900px)').matches ? WIDE : NARROW;
   for (const k of Object.keys(MOOD)) { Object.assign(WIDE[k], MOOD[k]); Object.assign(NARROW[k], MOOD[k]); }
   Object.assign(state, P.hero);
+  const heroArt = createHeroArt(lily, { reduce });
   const AWAY = P === WIDE ? { x: 0.75, y: 0 } : { x: 0, y: 0.85 };
   const slide = { away: 0 };
 
@@ -48,6 +50,7 @@ export function startSite(lily, { reduce }) {
     const t = clock.getElapsedTime();
     lily.update?.(t);
     flower.rotation.set(-state.tilt, 0, 0); // tilt the face up (scroll-driven only; no idle rotation)
+    heroArt(t, scrollY / innerHeight);
     lily.updatePetals?.(t, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
     cam.position.set(Math.sin(state.orbit) * state.camR, state.camY, Math.cos(state.orbit) * state.camR);
     cam.lookAt(state.lookX, state.lookY, 0);
