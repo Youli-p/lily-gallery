@@ -1,0 +1,65 @@
+// Blur-in word reveal: text arrives word by word, sliding in from a soft motion blur and sharpening.
+import { gsap } from 'gsap';
+
+// Wrap each word of `el` in <span class="w">, keeping inline elements such as <i> (so italic accents survive).
+export function splitWords(el) {
+  if (el.dataset.split) return el.querySelectorAll('.w');
+  const walk = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const parts = child.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.append(part); continue; }
+          const w = document.createElement('span');
+          w.className = 'w';
+          w.textContent = part;
+          frag.append(w);
+        }
+        child.replaceWith(frag);
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child);
+      }
+    }
+  };
+  walk(el);
+  el.dataset.split = '1';
+  return el.querySelectorAll('.w');
+}
+
+const HIDDEN = { opacity: 0, x: 48, filter: 'blur(14px)' };
+const SHOWN = { opacity: 1, x: 0, filter: 'blur(0px)' };
+
+// Scroll-scrubbed: words blur in as the line rises into view and blur out again as it leaves.
+// On phones the flower sits in the lower half, so the words only appear once the line has risen above it.
+export function scrubLine(el, { reduce }) {
+  const narrow = !matchMedia('(min-width: 900px)').matches;
+  const start = narrow ? 'top 45%' : 'top 85%';
+  const words = splitWords(el);
+  if (reduce) {
+    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, scrollTrigger: { trigger: el, start, end: narrow ? 'top 30%' : 'top 55%', scrub: true } });
+    return;
+  }
+  gsap.timeline({ scrollTrigger: { trigger: el, start, end: 'bottom 10%', scrub: 0.6 } })
+    .fromTo(words, HIDDEN, { ...SHOWN, stagger: 0.12, duration: 0.5, ease: 'power2.out' })
+    .to(words, { duration: 0.9 }) // hold, fully sharp, while it's in the middle of the screen
+    .to(words, { opacity: 0, x: -36, filter: 'blur(12px)', stagger: 0.08, duration: 0.45, ease: 'power2.in' });
+}
+
+// Played once when the element enters the viewport (section headings, quotes).
+export function playOnEnter(el, { reduce, start = 'top 85%', delay = 0 } = {}) {
+  const words = splitWords(el);
+  if (reduce) return;
+  gsap.fromTo(words, HIDDEN, {
+    ...SHOWN, stagger: 0.06, duration: 0.9, delay, ease: 'power3.out',
+    scrollTrigger: { trigger: el, start, once: true },
+  });
+}
+
+// Played immediately (hero text on load).
+export function playNow(el, { reduce, delay = 0 } = {}) {
+  const words = splitWords(el);
+  if (reduce) return;
+  gsap.fromTo(words, HIDDEN, { ...SHOWN, stagger: 0.05, duration: 1, delay, ease: 'power3.out' });
+}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { scrubLine, playOnEnter, playNow } from './reveal.js';
 
 // Where the flower sits in each part of the page. The text never sits on top of the flower:
 // on wide screens the flower moves beside the text, on phones it sits below it.
@@ -13,6 +14,13 @@ const WIDE = {
   story1:  { bloom: 0.72, orbit: 0.7, camR: 5.4, camY: 1.0, tilt: 0.42, sx: 0.22, sy: 0 },
   story2:  { bloom: 0.38, orbit: 1.0, camR: 5.6, camY: 0.8, tilt: 0.22, sx: 0.22, sy: 0 },
   story3:  { bloom: 0, orbit: 1.25, camR: 5.8, camY: 0.7, tilt: 0.08, sx: 0.22, sy: 0 },  // closed bud, side on
+};
+// Background mood per chapter: the colour of the soft glow behind the flower (RGB, kept dark).
+const MOOD = {
+  hero:   { gr: 34, gg: 31, gb: 60 },  // silver-lilac
+  story1: { gr: 46, gg: 34, gb: 24 },  // warm champagne
+  story2: { gr: 50, gg: 22, gb: 40 },  // rose
+  story3: { gr: 14, gg: 24, gb: 50 },  // night blue, for the quiet bud
 };
 const NARROW = {
   hero:    { bloom: 1, orbit: 0.3, camR: 7.2, camY: 1.1, tilt: 0.6, sx: 0, sy: -0.15 },
@@ -26,6 +34,7 @@ export function startSite(lily, { reduce }) {
   const { scene, cam, renderer, flower, state } = lily;
   gsap.registerPlugin(ScrollTrigger);
   const P = matchMedia('(min-width: 900px)').matches ? WIDE : NARROW;
+  for (const k of Object.keys(MOOD)) { Object.assign(WIDE[k], MOOD[k]); Object.assign(NARROW[k], MOOD[k]); }
   Object.assign(state, P.hero);
   const AWAY = P === WIDE ? { x: 0.75, y: 0 } : { x: 0, y: 0.85 };
   const slide = { away: 0 };
@@ -45,6 +54,8 @@ export function startSite(lily, { reduce }) {
     // shift the picture so the flower lands at (sx, sy) on screen without changing the camera angle
     const w = innerWidth, h = innerHeight;
     cam.setViewOffset(w, h, -(state.sx + slide.away * AWAY.x) * w, -(state.sy + slide.away * AWAY.y) * h, w, h);
+    // glow sits behind the flower and fades away with it on the way to the gallery
+    lily.setMood(state.gr, state.gg, state.gb, 0.5 + state.sx + slide.away * AWAY.x, 0.5 + state.sy + slide.away * AWAY.y, 1 - slide.away);
     renderer.render(scene, cam);
     requestAnimationFrame(frame);
   })();
@@ -72,9 +83,10 @@ export function startSite(lily, { reduce }) {
     onLeaveBack: () => { flower.visible = true; },
   });
 
-  gsap.utils.toArray('.line').forEach((el) => gsap.to(el, {
-    opacity: 1, y: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 75%', end: 'top 40%', scrub: true },
-  }));
+  // Words blur in one by one (and blur out again on the story lines).
+  gsap.utils.toArray('.line').forEach((el) => scrubLine(el, { reduce }));
+  playNow(document.querySelector('.tag'), { reduce, delay: 0.5 });
+  gsap.utils.toArray('.head h2, .head p, .about blockquote, .contact .big').forEach((el) => playOnEnter(el, { reduce }));
   gsap.utils.toArray('.card').forEach((el, i) => gsap.from(el, {
     opacity: 0, y: 40, duration: 0.8, delay: (i % 3) * 0.08, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' },
   }));

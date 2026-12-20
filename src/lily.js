@@ -67,7 +67,36 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x040408);
+  // Background: near-black with a soft coloured glow behind the flower. Its colour and strength change per
+  // chapter of the page (api.setMood, driven from scroll.js). Drawn into a small canvas; three stretches it
+  // over the whole screen.
+  const moodCanvas = document.createElement('canvas');
+  moodCanvas.width = moodCanvas.height = 256;
+  const moodCtx = moodCanvas.getContext('2d');
+  const moodTex = new THREE.CanvasTexture(moodCanvas);
+  moodTex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = moodTex;
+  let moodKey = '';
+  // r, g, b: 0-255 glow colour; cx, cy: glow centre as a fraction of the screen; amount: 0-1 strength
+  const setMood = (r, g, b, cx = 0.5, cy = 0.45, amount = 1) => {
+    r = Math.round(r); g = Math.round(g); b = Math.round(b);
+    const key = `${r},${g},${b}|${cx.toFixed(3)}|${cy.toFixed(3)}|${amount.toFixed(3)}`;
+    if (key === moodKey) return;
+    moodKey = key;
+    const c = moodCtx;
+    c.globalAlpha = 1;
+    c.fillStyle = '#040408';
+    c.fillRect(0, 0, 256, 256);
+    const grad = c.createRadialGradient(cx * 256, cy * 256, 0, cx * 256, cy * 256, 210);
+    grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+    grad.addColorStop(0.4, `rgba(${r},${g},${b},0.4)`); // fades out softly
+    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    c.globalAlpha = Math.max(0, Math.min(1, amount));
+    c.fillStyle = grad;
+    c.fillRect(0, 0, 256, 256);
+    moodTex.needsUpdate = true;
+  };
+  setMood(21, 20, 42);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -126,7 +155,7 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
   // as a fraction of the viewport from the centre (+x right, +y down), so it can be moved clear of the text.
   // tilt: how far the flower's face is turned up toward the viewer (radians).
   const state = { bloom: 1, camR: 9, camY: 1.2, orbit: 0, lookY: 0, lookX: 0, sx: 0, sy: 0, tilt: 0 };
-  const api = { scene, cam, renderer, flower, model, parts, state, ready: null };
+  const api = { scene, cam, renderer, flower, model, parts, state, ready: null, setMood };
 
   const PART_NAME = /^(glass_petal_\d+|silver_petal_\d+|inner_cup|stamens|base)/;
   const partName = (o) => { for (let x = o; x; x = x.parent) { const m = x.name.match(PART_NAME); if (m) return m[1]; } return o.name; };
@@ -165,7 +194,10 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
   {
     const geo = makePetalGeometry();
     // faint lavender glass, mostly edge glow
-    const mat = glass({ color: 0xd9d2ff, opacity: 0.06, rim: 0xe6e0ff, rimAlpha: 0.7, emissive: 0x0d0b1a });
+    const mat = glass({ color: 0xd9d2ff, opacity: 0.04, rim: 0xe6e0ff, rimAlpha: 0.55, emissive: 0x0d0b1a, ripple: 0 });
+    mat.normalMap = mat.clearcoatNormalMap = null; // smooth, no ripple stripes
+    mat.envMapIntensity = 0.5;
+    mat.clearcoat = 0.25;
     mat.blending = THREE.AdditiveBlending; // only adds light: glowing edges, never a dark shape
     const n = mobile ? 12 : 26;
     for (let i = 0; i < n; i++) {

@@ -15,4 +15,6 @@ if (debug) {
   import('./debug.js').then(({ startDebug }) => startDebug(lily));
 } else {
   import('./scroll.js').then(({ startSite }) => startSite(lily, { reduce, mobile }));
+  import('./cursor.js').then(({ startCursor }) => startCursor({ reduce }));
+  import('./sound.js').then(({ startSound }) => startSound(lily));
 }
