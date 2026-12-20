@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Youli Pan · Digital art</title>
+<meta name="claude:search" content="A dark gallery-style portfolio for digital art and side projects. A crystal-glass 3D lily floats over a grid-paper background with artwork drifting behind a large name wordmark; scrolling tells a short story, then opens numbered sections for Digital Art, Side Projects, About and Contact. Similar to a contemporary art gallery website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07070c;--ink:#eeedf6;--soft:#9a98ad;--line:rgba(200,196,255,.09);--acc:#c9b8ff;--pink:#f2c4dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Outfit",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+canvas#c{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
+.ready canvas#c{opacity:1}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px clamp(16px,4vw,40px);font-size:14px;background:linear-gradient(rgba(7,7,12,.75),rgba(7,7,12,0))}
+nav .mark{font-size:26px;line-height:1}
+nav .links{display:flex;gap:clamp(12px,2.4vw,28px)}
+nav .links a{opacity:.8;transition:opacity .3s}nav .links a:hover{opacity:1}
+nav .cta{justify-self:end;border:1px solid rgba(238,237,246,.35);border-radius:999px;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center}
+nav .cta:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){nav .links{display:none}nav{grid-template-columns:1fr auto}}
+</style>
+<canvas id="c"></canvas>
+<nav>
+ <a class="mark serif" href="#top">Y<i>p</i></a>
+ <div class="links"><a href="#art"><i class="serif">.</i>Digital Art</a><a href="#side"><i class="serif">.</i>Side Projects</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+ <a class="cta" href="https://youlipan.framer.website" target="_blank" rel="noopener">Professional portfolio ↗</a>
+</nav>
+
+<style>
+main{position:relative;z-index:2}
+.hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:90px 16px 40px;position:relative}
+.word{font-weight:700;font-size:clamp(64px,15vw,210px);line-height:.88;letter-spacing:-.03em;margin:0;color:transparent;-webkit-text-stroke:1px rgba(238,237,246,.55);mix-blend-mode:screen}
+.word span{display:block}
+.tag{margin:22px auto 0;font-size:13px;letter-spacing:.02em;color:var(--soft);max-width:40ch}
+.doors{display:flex;justify-content:center;gap:clamp(18px,4vw,44px);margin-top:26px;font-size:clamp(28px,4vw,46px);line-height:1}
+.doors a{position:relative;padding-bottom:6px}
+.doors a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.doors a:hover::after{transform:scaleX(1)}
+.doors .sans{font-weight:500;letter-spacing:-.02em}
+.cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--soft)}
+.story{min-height:90vh;display:grid;place-items:center;text-align:center;padding:60px 16px}
+.line{font-size:clamp(36px,6vw,80px);line-height:1.02;margin:0;max-width:15ch;opacity:0;transform:translateY(30px)}
+.line i{color:var(--pink)}
+</style>
+<main id="top">
+ <section class="hero">
+  <div>
+   <h1 class="word"><span>YOULI</span><span>PAN</span></h1>
+   <p class="tag">Digital artist and designer. Worlds grown from light, glass and motion.</p>
+   <div class="doors"><a href="#art" class="serif"><i>.Digital Art</i></a><a href="#side" class="sans">.Side Projects</a></div>
+  </div>
+  <div class="cue">Scroll ↓</div>
+ </section>
+ <section class="story"><h2 class="line serif">Every piece starts as a <i>bud</i>,</h2></section>
+ <section class="story"><h2 class="line serif">then bursts open, layer by <i>layer</i>.</h2></section>
+ <section class="story" id="story-end"><h2 class="line serif">Step inside <i>the bloom</i>.</h2></section>
+
+<style>
+.sec{padding:clamp(70px,10vw,130px) 0;position:relative}
+.sec::before{content:"";position:absolute;inset:0;background:rgba(7,7,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:-1;border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.num{font-size:13px;color:var(--soft)}
+.head h2{font-size:clamp(40px,6vw,76px);line-height:1;margin:6px 0 0;font-weight:500;letter-spacing:-.03em}
+.head h2 i{font-family:"Instrument Serif",serif;font-weight:400}
+.head p{color:var(--soft);max-width:38ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(255,255,255,.02);transition:transform .5s,border-color .5s}
+.card:hover{transform:translateY(-4px);border-color:rgba(201,184,255,.35)}
+.art{aspect-ratio:4/5;position:relative;overflow:hidden}
+.art::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at var(--x,50%) var(--y,40%),rgba(255,255,255,.35),transparent 70%);mix-blend-mode:overlay;transition:opacity .5s;opacity:.6}
+.card:hover .art::after{opacity:1}
+.meta{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;font-size:14px}
+.meta b{font-weight:500}.meta span{color:var(--soft)}
+.wide .art{aspect-ratio:16/10}
+.note{font-size:12px;color:var(--soft);margin-top:18px}
+</style>
+ <section class="sec" id="art"><div class="wrap">
+  <div class="head"><div><div class="num">[01]</div><h2><i>.</i>Digital Art</h2></div><p>Animations, motion posters and AI-made worlds. Hover to preview, click to open full screen.</p></div>
+  <div class="grid" id="artGrid"></div>
+  <div class="note">Sample tiles; swap in your own videos and images.</div>
+ </div></section>
+
+ <section class="sec" id="side"><div class="wrap">
+  <div class="head"><div><div class="num">[02]</div><h2><i>.</i>Side Projects</h2></div><p>Small tools and experiments built for fun, often with AI in the loop.</p></div>
+  <div class="grid wide" id="sideGrid"></div>
+ </div></section>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,70px);align-items:start}
+@media(max-width:800px){.about{grid-template-columns:minmax(0,1fr)}}
+.about blockquote{margin:0;font-size:clamp(30px,4vw,50px);line-height:1.08}
+.about blockquote i{color:var(--acc)}
+.about p{color:var(--soft);margin:0 0 14px}
+.contact{text-align:center}
+.contact .big{font-size:clamp(44px,8vw,110px);line-height:.95;margin:10px 0 26px;letter-spacing:-.03em;font-weight:500}
+.contact .big i{font-family:"Instrument Serif",serif;font-weight:400;color:var(--pink)}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(238,237,246,.35);margin:6px}
+.pill:hover{background:var(--ink);color:var(--bg)}
+footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(--line);padding:46px 0 30px;font-size:14px}
+.fcols{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fcols h4{margin:0 0 10px;font-weight:500}.fcols a{display:block;color:var(--soft);padding:3px 0}.fcols a:hover{color:var(--ink)}
+.fbottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;color:var(--soft);font-size:12px}
+</style>
+ <section class="sec" id="about"><div class="wrap">
+  <div class="head"><div><div class="num">[03]</div><h2>About</h2></div></div>
+  <div class="about">
+   <blockquote class="serif">I design products by day and grow <i>small impossible worlds</i> by night.</blockquote>
+   <div>
+    <p>I'm Youli, a senior product designer in Vancouver. This is where my personal work lives: animation, 3D, AI-made imagery and the side projects that come out of them.</p>
+    <p>For case studies and product work, see my professional portfolio.</p>
+    <a class="pill" href="https://youlipan.framer.website" target="_blank" rel="noopener">Professional portfolio ↗</a>
+   </div>
+  </div>
+ </div></section>
+
+ <section class="sec contact" id="contact"><div class="wrap">
+  <div class="num">[04]</div>
+  <h2 class="big">Let's make something <i>luminous</i>.</h2>
+  <a class="pill" href="#contact">Email: add yours</a><a class="pill" href="#contact">Instagram</a><a class="pill" href="#contact">Rednote</a>
+ </div></section>
+</main>
+
+<footer><div class="wrap">
+ <div class="fcols">
+  <div><div class="serif" style="font-size:30px">Youli Pan</div><div style="color:var(--soft);margin-top:6px">Digital art &amp; side projects</div></div>
+  <div><h4>.Gallery</h4><a href="#art">Digital Art</a><a href="#side">Side Projects</a></div>
+  <div><h4>Info</h4><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <div><h4>Elsewhere</h4><a href="https://youlipan.framer.website" target="_blank" rel="noopener">Portfolio ↗</a><a href="#contact">Instagram</a></div>
+ </div>
+ <div class="fbottom"><span>© 2026 Youli Pan</span><span>Prototype · sample content</span></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script>
+{
+const PAL=[['#b9a8ff','#f3c6de'],['#8fb0ff','#d6f0ff'],['#f2b8d2','#c4b5ff'],['#a6e3ff','#9e86e6'],['#d7c2ff','#ffd9ec'],['#7f8cff','#f7c9e8']];
+const art=[['Lost Blue-White Country','Travel film'],['Yolo, digital traveller','AI character'],['Godzilla Said','Motion poster'],['Baby Lamb','Character IP'],['Glass Lily','3D study'],['Night Garden','Animation loop']];
+const side=[['Fragments','Collage journal web app'],['Answer-book Bottle','Rednote mini-tool'],['哥斯拉说','Essay column']];
+const tile=(t,i)=>{const [a,b]=PAL[i%6];const x=20+((i*37)%60),y=20+((i*53)%50);
+ return `<a class="card" href="#"><div class="art" style="background:radial-gradient(70% 60% at ${x}% ${y}%,${b},transparent 70%),linear-gradient(${140+i*25}deg,${a},#14122a)"></div><div class="meta"><b></b><span></span></div></a>`};
+const fill=(id,list,off)=>{const el=document.getElementById(id);el.innerHTML=list.map((t,i)=>tile(t,i+off)).join('');el.querySelectorAll('.card').forEach((c,i)=>{c.querySelector('b').textContent=list[i][0];c.querySelector('span').textContent=list[i][1];c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%');c.style.setProperty('--y',(e.clientY-r.top)/r.width*100+'%')})})};
+fill('artGrid',art,0);fill('sideGrid',side,3);
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+{
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mobile=innerWidth<700;
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x040408);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,200);
+scene.add(new THREE.HemisphereLight(0xdcd8ff,0x15122a,1.1));
+const key=new THREE.DirectionalLight(0xfff4f8,1.6);key.position.set(2,5,4);scene.add(key);
+const back=new THREE.DirectionalLight(0x9fb2ff,1.4);back.position.set(-3,2,-4);scene.add(back);
+
+// stars
+{const n=mobile?700:1400,p=new Float32Array(n*3);for(let i=0;i<n;i++){const r=25+Math.random()*50,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);p.set([r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a)],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.09,transparent:true,opacity:.75,depthWrite:false})));}
+
+// load the segmented lily: every part gets its own hinge so it can fold and open
+const flower=new THREE.Group();scene.add(flower);flower.position.y=.5;flower.rotation.x=-.15;
+const parts=[];let maxD=1;
+const glass=(inner)=>new THREE.MeshPhysicalMaterial({color:inner?0xf6e9f6:0xe4e0ff,transparent:true,opacity:inner?.62:.34,side:THREE.DoubleSide,depthWrite:false,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.04,specularIntensity:1,specularColor:new THREE.Color(0xffffff),envMapIntensity:1.6,ior:1.5,emissive:new THREE.Color(inner?0x3b2a44:0x1d1b38),emissiveIntensity:.8});
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+import('./lily-model.js').then(mod=>{const bin=Uint8Array.from(atob(mod.default),c=>c.charCodeAt(0));loader.parse(bin.buffer,'',g=>{
+ const root=g.scene;
+ const box=new THREE.Box3().setFromObject(root),c=box.getCenter(new THREE.Vector3()),k=3.4/Math.max(...box.getSize(new THREE.Vector3()).toArray());
+ root.position.sub(c);const holder=new THREE.Group();holder.scale.setScalar(k);holder.add(root);flower.add(holder);flower.updateMatrixWorld(true);
+ const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ const cens=meshes.map(m=>flower.worldToLocal(new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3())));
+ const all=new THREE.Vector3();cens.forEach(v=>all.add(v));all.divideScalar(cens.length);
+ const A=new THREE.Vector3(0,0,1);
+ meshes.forEach((m,i)=>{const r=cens[i].clone().sub(all);r.sub(A.clone().multiplyScalar(r.dot(A)));
+  const d=r.length();maxD=Math.max(maxD,d);const rn=d>1e-3?r.clone().normalize():new THREE.Vector3(1,0,0);
+  const pivot=new THREE.Group();pivot.position.copy(all).add(rn.clone().multiplyScalar(d*.25));flower.add(pivot);flower.updateMatrixWorld(true);
+  pivot.attach(m);const inner=d<.45;m.material=glass(inner);m.renderOrder=inner?1:2;
+  parts.push({pivot,d,axis:new THREE.Vector3().crossVectors(A,rn).normalize(),j:Math.random()*.3});});
+ parts.forEach(p=>p.f=p.d/maxD);
+ document.body.classList.add('ready');
+},e=>{console.log('lily load failed',e);document.body.classList.add('ready');});});
+// a few loose glass petals drifting through space
+const loose=[];{const geo=new THREE.PlaneGeometry(.5,1.1,6,12);const pp=geo.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);pp.setX(i,x*Math.cos(y*1.4));pp.setZ(i,-x*x*1.2+y*y*.3);}geo.computeVertexNormals();
+ const mat=glass(false);for(let i=0;i<7;i++){const m=new THREE.Mesh(geo,mat);m.position.set((Math.random()-.5)*14,(Math.random()-.5)*8,-2-Math.random()*6);m.userData={s:.2+Math.random()*.3,r:Math.random()*6};scene.add(m);loose.push(m);}}
+
+const st={bloom:0,camR:9,camY:1.2,orbit:0,lookY:.6,lookX:0};
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const q=new THREE.Quaternion();
+function applyBloom(b,t){for(const p of parts){const prog=ease((b-(1-p.f)*.35)/.65);const fold=(1-prog)*(.25+1.15*p.f)+(reduce?0:Math.sin(t*.8+p.j*9)*.02*p.f);
+ p.pivot.quaternion.setFromAxisAngle(p.axis,-fold);p.pivot.scale.setScalar(.82+.18*prog);}}
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;});
+const clock=new THREE.Clock();
+(function frame(){const t=clock.getElapsedTime();
+ applyBloom(st.bloom,t);flower.rotation.y=reduce?0:t*.06;
+ for(const m of loose){if(!reduce){m.position.y+=Math.sin(t*.3+m.userData.r)*.002;m.position.x+=.003*m.userData.s;if(m.position.x>8)m.position.x=-8;m.rotation.set(t*m.userData.s,t*m.userData.s*.7,m.userData.r);}}
+ cam.position.set(Math.sin(st.orbit)*st.camR+mx*.5,st.camY-my*.4,Math.cos(st.orbit)*st.camR);cam.lookAt(st.lookX,st.lookY,0);
+ renderer.render(scene,cam);requestAnimationFrame(frame);})();
+
+gsap.registerPlugin(ScrollTrigger);
+if(!reduce&&window.Lenis){const lenis=new Lenis({lerp:.08});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(x=>lenis.raf(x*1000));gsap.ticker.lagSmoothing(0);}
+const sc=reduce?true:1.2;
+gsap.to(st,{bloom:.18,duration:2.2,ease:'power2.out'}); // gentle first stir on load
+gsap.timeline({scrollTrigger:{trigger:'.hero',start:'top top',endTrigger:'#story-end',end:'bottom bottom',scrub:sc}})
+ .to(st,{bloom:.55,orbit:.4,camR:8,duration:1})
+ .to(st,{bloom:1,orbit:.9,camY:2.6,camR:7,lookY:.9,duration:1})
+ .to(st,{orbit:1.4,camR:5,camY:3.2,lookY:1.2,duration:1});
+gsap.to(st,{bloom:.05,orbit:2.2,camR:11,camY:1.6,lookY:.4,lookX:mobile?0:-2.4,ease:'none',scrollTrigger:{trigger:'#art',start:'top bottom',end:'top top',scrub:sc}});
+gsap.utils.toArray('.line').forEach(el=>gsap.to(el,{opacity:1,y:0,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 75%',end:'top 40%',scrub:true}}));
+gsap.utils.toArray('.card').forEach((el,i)=>gsap.from(el,{opacity:0,y:40,duration:.8,delay:(i%3)*.08,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
+gsap.from('.word span',{yPercent:30,opacity:0,stagger:.12,duration:1.2,ease:'power3.out'});
+}
+</script>
+</body>
+</html>
