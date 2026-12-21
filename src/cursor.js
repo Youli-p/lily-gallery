@@ -74,7 +74,7 @@ export function startCursor({ reduce }) {
 
   addEventListener('pointerover', (e) => {
     const t = e.target instanceof Element ? e.target : null;
-    const card = !!t?.closest('.card');
+    const card = !!t?.closest('.card, .mw-tile');
     const link = t?.closest('a, button, [role="button"], input, label, select, textarea');
     root.classList.toggle('is-card', card);
     root.classList.toggle('is-link', !card && !!link);

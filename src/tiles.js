@@ -4,17 +4,68 @@ const PAL = [
   ['#a6e3ff', '#9e86e6'], ['#d7c2ff', '#ffd9ec'], ['#7f8cff', '#f7c9e8'],
 ];
 
-// Each artwork: [title, kind, image]. Leave image out to show a coloured placeholder; to use your own,
-// put the file in public/art/ and add its path, e.g. ['Glass Lily', '3D study', '/art/glass-lily.jpg'].
-// The hero frames (heroArt.js) use these too.
+// Digital Art: your images and videos. Each piece is { title, kind, type, src, poster }.
+//   type    'image' or 'video' (sets the placeholder icon; with src it is worked out from the file name)
+//   src     the file, e.g. '/art/glass-lily.mp4' or '/art/yolo.jpg' (put files in public/art/)
+//   poster  optional still for a video, shown before it plays (also used by the hero frames)
+// Leave src out and a coloured placeholder shows instead. On desktop the wall is laid out for 6 pieces
+// around the heading (see .mw-tile:nth-child in style.css); more still show on phones and in the viewer.
 export const ART = [
-  ['Lost Blue-White Country', 'Travel film'],
-  ['Yolo, digital traveller', 'AI character'],
-  ['Godzilla Said', 'Motion poster'],
-  ['Baby Lamb', 'Character IP'],
-  ['Glass Lily', '3D study'],
-  ['Night Garden', 'Animation loop'],
+  { title: 'Lost Blue-White Country', kind: 'Travel film', type: 'video' },
+  { title: 'Yolo, digital traveller', kind: 'AI character', type: 'image' },
+  { title: 'Godzilla Said', kind: 'Motion poster', type: 'video' },
+  { title: 'Baby Lamb', kind: 'Character IP', type: 'image' },
+  { title: 'Glass Lily', kind: '3D study', type: 'video' },
+  { title: 'Night Garden', kind: 'Animation loop', type: 'video' },
 ];
+
+export const isVideo = (it) => (it.src ? /\.(mp4|webm|mov|m4v)$/i.test(it.src) : it.type === 'video');
+
+// Placeholder background for artwork number i, as CSS.
+export function artBackground(i) {
+  const { a, b, x, y, angle } = artGradient(i);
+  return `radial-gradient(70% 60% at ${x}% ${y}%,${b},transparent 70%),linear-gradient(${angle}deg,${a},#14122a)`;
+}
+
+// The Digital Art wall: one button per piece; clicking opens the viewer (viewer.js).
+const DIM = [0.62, 0.5, 0.7, 0.55, 0.66, 0.48, 0.6, 0.72, 0.52, 0.64, 0.58, 0.7, 0.5, 0.62]; // varied, like prints in a dark room
+
+export function fillArtWall(id, list) {
+  const el = document.getElementById(id);
+  const tiles = list.map((it, i) => {
+    const video = isVideo(it);
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'mw-tile';
+    tile.dataset.i = i;
+    tile.style.setProperty('--dim', DIM[i % DIM.length]);
+    tile.setAttribute('aria-label', `Open ${it.title} (${video ? 'video' : 'image'})`);
+    let media;
+    if (it.src && video) {
+      media = document.createElement('video');
+      Object.assign(media, { src: it.src, muted: true, loop: true, playsInline: true, preload: 'metadata' });
+      if (it.poster) media.poster = it.poster;
+      tile.addEventListener('pointerenter', () => media.play().catch(() => {}));
+      tile.addEventListener('pointerleave', () => media.pause());
+    } else if (it.src) {
+      media = document.createElement('img');
+      Object.assign(media, { src: it.src, alt: '', loading: 'lazy', decoding: 'async' });
+    } else {
+      media = document.createElement('div');
+      media.style.background = artBackground(i);
+    }
+    media.className = 'mw-media';
+    const cap = document.createElement('span');
+    cap.className = 'mw-cap';
+    cap.innerHTML = '<b></b><span></span>';
+    cap.firstChild.textContent = it.title;
+    cap.lastChild.textContent = it.kind;
+    tile.append(media, cap);
+    if (video) tile.insertAdjacentHTML('beforeend', '<span class="mw-play" aria-hidden="true"></span>');
+    return tile;
+  });
+  el.replaceChildren(...tiles);
+}
 
 export const SIDE = [
   ['Fragments', 'Collage journal web app'],
@@ -29,15 +80,12 @@ export function artGradient(i) {
 }
 
 function makeTile([title, kind, image], i) {
-  const { a, b, x, y, angle } = artGradient(i);
   const card = document.createElement('a');
   card.className = 'card';
   card.href = '#';
   const art = document.createElement('div');
   art.className = 'art';
-  art.style.background = image
-    ? `center / cover no-repeat url("${image}")`
-    : `radial-gradient(70% 60% at ${x}% ${y}%,${b},transparent 70%),linear-gradient(${angle}deg,${a},#14122a)`;
+  art.style.background = image ? `center / cover no-repeat url("${image}")` : artBackground(i);
   const meta = document.createElement('div');
   meta.className = 'meta';
   const t = document.createElement('b'); t.textContent = title;

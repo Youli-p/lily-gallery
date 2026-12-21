@@ -7,7 +7,7 @@
 <meta name="description" content="Digital art and side projects by Youli Pan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -27,7 +27,7 @@
   <section class="hero">
     <div>
       <h1 class="word"><span>YOULI</span><span>PAN</span></h1>
-      <p class="tag">Digital artist and designer. Worlds grown from light, glass and motion.</p>
+      <p class="statement">I turn constraints into possibilities, and ideas into experiences.</p>
       <div class="doors">
         <a href="#art" class="serif"><i>.Digital Art</i></a>
         <a href="#side" class="sans">.Side Projects</a>
@@ -36,18 +36,24 @@
     <div class="cue">Scroll ↓</div>
   </section>
 
-  <section class="story"><h2 class="line serif">Every piece opens in full <i>bloom</i>,</h2></section>
-  <section class="story"><h2 class="line serif">then folds back, layer by <i>layer</i>,</h2></section>
-  <section class="story" id="story-end"><h2 class="line serif">into a quiet, glowing <i>bud</i>.</h2></section>
+  <section class="story"><div><p class="kicker">Dancing in Chains</p><h2 class="line serif">Every idea begins in full <i>bloom</i>,</h2></div></section>
+  <section class="story"><h2 class="line serif">then meets its <i>chains</i>.</h2></section>
+  <section class="story" id="story-end"><h2 class="line serif">The chains become the <i>rhythm</i>.</h2></section>
+  <!-- after Noomo's "invite us inside" → "at the heart of": the bud rises straight, then becomes a seed -->
+  <section class="story" id="story-rise"><h2 class="line serif">The best ideas don't just bloom. They <i>rise</i>.</h2></section>
+  <section class="story" id="story-seed"><div><h2 class="line serif">How does an idea keep <i>growing</i>?</h2><p class="story-sub">It starts again as a seed. Every piece I make plants the next.</p></div></section>
 
-  <section class="sec" id="art"><div class="wrap">
-    <div class="head">
-      <div><div class="num">[01]</div><h2><i>.</i>Digital Art</h2></div>
-      <p>Animations, motion posters and AI-made worlds. Hover to preview, click to open full screen.</p>
+  <section class="sec mw" id="art">
+    <div class="mw-stage">
+      <div class="mw-grid" id="artGrid"></div>
+      <div class="mw-head">
+        <div class="num">[01] Digital Art</div>
+        <h2><i>Worlds,</i> in Motion</h2>
+        <p class="mw-sub">Animations, motion posters and AI-made worlds.</p>
+        <p class="mw-hint"><span class="on-hover">Hover to light a piece, click to open it.</span><span class="on-touch">Tap a piece to open it.</span></p>
+      </div>
     </div>
-    <div class="grid" id="artGrid"></div>
-    <div class="note">Sample tiles; swap in your own videos and images.</div>
-  </div></section>
+  </section>
 
   <section class="sec" id="side"><div class="wrap">
     <div class="head">

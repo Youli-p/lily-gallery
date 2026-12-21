@@ -32,18 +32,17 @@ const HIDDEN = { opacity: 0, x: 48, filter: 'blur(14px)' };
 const SHOWN = { opacity: 1, x: 0, filter: 'blur(0px)' };
 
 // Scroll-scrubbed: words blur in as the line rises into view and blur out again as it leaves.
-// On phones the flower sits in the lower half, so the words only appear once the line has risen above it.
-export function scrubLine(el, { reduce }) {
-  const narrow = !matchMedia('(min-width: 900px)').matches;
-  const start = narrow ? 'top 45%' : 'top 85%';
+// `range` swaps in other scroll positions, e.g. to hold a line on screen through a pinned scene.
+export function scrubLine(el, { reduce, range } = {}) {
+  const start = range?.start ?? 'top 85%';
   const words = splitWords(el);
   if (reduce) {
-    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, scrollTrigger: { trigger: el, start, end: narrow ? 'top 30%' : 'top 55%', scrub: true } });
+    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, scrollTrigger: { trigger: el, start, end: 'top 55%', scrub: true } });
     return;
   }
-  gsap.timeline({ scrollTrigger: { trigger: el, start, end: 'bottom 10%', scrub: 0.6 } })
+  gsap.timeline({ scrollTrigger: { trigger: range?.trigger ?? el, start, end: range?.end ?? 'bottom 10%', scrub: 0.6 } })
     .fromTo(words, HIDDEN, { ...SHOWN, stagger: 0.12, duration: 0.5, ease: 'power2.out' })
-    .to(words, { duration: 0.9 }) // hold, fully sharp, while it's in the middle of the screen
+    .to(words, { duration: range?.hold ?? 0.9 }) // hold, fully sharp, while it's in the middle of the screen
     .to(words, { opacity: 0, x: -36, filter: 'blur(12px)', stagger: 0.08, duration: 0.45, ease: 'power2.in' });
 }
 
