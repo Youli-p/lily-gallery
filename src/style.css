@@ -25,6 +25,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/var(--lh-body) var(--sans);letter-spacing:var(--tr-text);overflow-x:clip}
 a{color:inherit;text-decoration:none}
 /* one keyboard focus ring for every link and button (WCAG 2.4.7) */
+[hidden]{display:none!important} /* hidden always wins, even over display rules such as .fcols a */
 :where(a,button,[tabindex]):focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:4px}
 .serif{font-family:var(--serif);font-weight:400}
 /* labels and italic accents, shared by every section */
@@ -170,8 +171,9 @@ main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the sid
   filter:brightness(.9) saturate(.85);
   mask:linear-gradient(to top,#000 0%,#000 45%,rgba(0,0,0,.5) 70%,transparent 92%);
   -webkit-mask:linear-gradient(to top,#000 0%,#000 45%,rgba(0,0,0,.5) 70%,transparent 92%)}
-/* phones: keep the lilies' size and crop the sides, from a centre cut of the picture (66 KB instead of 227 KB) */
-@media (max-width:700px){.contact-field{height:46%;background-image:url(/assets/lily-field-sm.webp);background-size:auto 100%}}
+/* phones: a centre cut of the picture (66 KB instead of 227 KB); like the full one it always fills the width,
+   trimming top or sides as the screen's shape needs */
+@media (max-width:700px){.contact-field{height:46%;background-image:url(/assets/lily-field-sm.webp)}}
 .contact-field::after{content:"";position:absolute;inset:0;opacity:.1;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .contact.sec::before{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -187,17 +189,46 @@ main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the sid
 .contact .big{font-size:var(--t-title);line-height:var(--lh-display);margin:22px auto 0;max-width:15ch;text-wrap:balance;letter-spacing:var(--tr-display);font-weight:500}
 .contact-sub{margin:clamp(18px,2.6vh,26px) auto 0;max-width:34ch;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub)}
 .cta-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 20px;margin-top:clamp(28px,4.5vh,44px)}
-.hello{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:0 34px;border-radius:999px;background:var(--pink);color:#1a1020;
-  font-size:var(--t-lead);font-weight:600;letter-spacing:var(--tr-text);text-shadow:none;box-shadow:0 10px 40px rgba(242,196,220,.22);
-  transition:background .35s,box-shadow .35s;will-change:transform}
+.hello{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 34px;border:0;border-radius:999px;background:var(--pink);color:#1a1020;
+  font:600 var(--t-lead)/1 var(--sans);letter-spacing:var(--tr-text);text-shadow:none;cursor:pointer;box-shadow:0 10px 40px rgba(242,196,220,.22);
+  transition:background .35s,box-shadow .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .hello:hover,.hello:focus-visible{background:#fff;box-shadow:0 12px 50px rgba(242,196,220,.4)}
+.hello:active{transform:scale(.97)}
 .hello:focus-visible{border-radius:999px}
-.hello-in{display:inline-flex;align-items:center;gap:10px;will-change:transform}
 .hello .arr{display:inline-block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .hello:hover .arr{transform:translate(3px,-3px)}
-.copy{font:inherit;font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--ink-2);background:none;border:0;padding:8px 2px;cursor:pointer;
-  border-bottom:1px solid rgba(238,237,246,.3);text-shadow:inherit}
-.copy:hover,.copy:focus-visible{color:var(--ink);border-color:var(--ink)}
+
+/* "Say hello" card: the site's dark glass, a faint glow of the pink from above, the same type and pills */
+/* The dialog itself stays bare (no transform, filter or blur on it), so the custom cursor can live inside it while
+   it's open (contact.js) and still sit on the pointer; the glass is on .hc-in. */
+.hello-card{width:min(520px,calc(100vw - 32px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:var(--ink);
+  text-align:center;overflow:visible}
+.hello-card::backdrop{background:rgba(4,4,8,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hello-card[open]::backdrop{animation:hc-dim .5s ease}
+@keyframes hc-dim{from{opacity:0}}
+.hc-in{position:relative;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;
+  padding:clamp(34px,5vw,48px) clamp(22px,5vw,46px) clamp(28px,4vw,38px);border:1px solid rgba(238,237,246,.14);border-radius:28px;
+  background:radial-gradient(120% 70% at 50% -10%,rgba(242,196,220,.13),rgba(201,184,255,.05) 45%,rgba(0,0,0,0) 70%),rgba(12,11,20,.86);
+  backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);box-shadow:0 30px 120px rgba(0,0,0,.6)}
+.hc-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border:1px solid rgba(238,237,246,.16);border-radius:50%;background:none;
+  color:var(--ink-2);font:300 22px/1 var(--sans);cursor:pointer;transition:color .3s,border-color .3s,transform .4s cubic-bezier(.2,.7,.2,1)}
+.hc-close:hover,.hc-close:focus-visible{color:var(--ink);border-color:rgba(238,237,246,.5);transform:rotate(90deg)}
+.hc-mark{display:block;margin:0 auto 18px;width:26px;height:auto;opacity:.85}
+.hc-title{margin:0;font-weight:500;font-size:var(--t-head);line-height:var(--lh-head);letter-spacing:var(--tr-display)}
+.hc-sub{margin:14px auto 0;max-width:34ch;font-size:var(--t-body);line-height:var(--lh-body);color:var(--sub)}
+.hc-mail{display:flex;justify-content:center;margin-top:28px}
+.hc-copy{display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:200px;padding:0 30px;border:0;border-radius:999px;
+  background:var(--pink);color:#1a1020;font:600 var(--t-body)/1 var(--sans);letter-spacing:var(--tr-text);cursor:pointer;
+  box-shadow:0 10px 36px rgba(242,196,220,.2);transition:background .35s,box-shadow .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.hc-copy:hover,.hc-copy:focus-visible{background:#fff;box-shadow:0 12px 44px rgba(242,196,220,.36);border-radius:999px}
+.hc-copy:active{transform:scale(.97)}
+.hc-copy.is-done{background:#fff}
+.hc-note{margin:14px 0 0;min-height:1.35em;font-size:var(--t-small);line-height:var(--lh-ui);letter-spacing:var(--tr-ui);color:var(--soft)}
+.hc-else{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;margin-top:24px;padding-top:22px;border-top:1px solid rgba(238,237,246,.1);
+  font-size:var(--t-small);letter-spacing:var(--tr-ui)}
+.hc-label{width:100%;color:var(--soft)}
+.hc-else a{color:var(--ink-2);transition:color .3s}.hc-else a:hover,.hc-else a:focus-visible{color:var(--pink)}
+@media (prefers-reduced-motion:reduce){.hello-card[open]::backdrop{animation:none}.hc-close:hover{transform:none}}
 .social{display:flex;justify-content:center;gap:12px;margin-top:clamp(22px,3.4vh,34px);color:var(--soft);font-size:var(--t-small);letter-spacing:var(--tr-ui)}
 .social a{color:var(--ink-2);transition:color .3s}.social a:hover{color:var(--ink)}
 .pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(238,237,246,.35);margin:6px}

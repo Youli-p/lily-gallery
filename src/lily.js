@@ -49,13 +49,6 @@ const LOOKS = [
   // petal: the background petals' tint in this look (Frost keeps them plain white)
   // light: the colour of the seed scene's light and background glow (lilac-blue, gold, wine, rose, pearl-aqua)
   { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, petal: 0xffffff, light: 0x9a8cff },
-  { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
-    shell: { ...SHELL, color: 0xe2d9e6, attenuationColor: 0xf3dcb0, specularColor: 0xffd890, specularIntensity: 1,
-      iridescence: 0.6, iridescenceIOR: 1.5, iridescenceThicknessRange: [380, 560], sheen: 0.45, sheenColor: 0xffd68a, sheenRoughness: 0.35 },
-    core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.65, envMapIntensity: 0.28, // the inner petals a little dimmer, so the gold reads at the edges
-      iridescenceThicknessRange: [400, 600], sheen: 0.32, sheenColor: 0xffcf7a },
-    glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.06, bloom: 0.02 },
-    line: 0xeedcb4, seam: 0xffdf9a, petal: 0xffe6bd, light: 0xf0c070 },
   { name: 'Noir',         // a black lily: smoked, nearly black glass, quiet from afar; up close a fine silver sheen
                             // along the edges, deep wine-red where the glass is thickest, and a dim red ember at the heart
     shell: { ...SHELL, color: 0x1a1317, roughness: 0.5, transmission: 0.1, thickness: 1.6, attenuationColor: 0x420812, attenuationDistance: 0.3,
@@ -65,12 +58,14 @@ const LOOKS = [
       clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.2 },
     glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 },
     line: 0xa39ca8, seam: 0xe8dfe6, petal: 0x847880, light: 0xa83a52 },
-  { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
-    shell: { ...SHELL, color: 0xf2bfd2, roughness: 0.55, thickness: 1.4, attenuationColor: 0xff8fb6, attenuationDistance: 0.7,
-      iridescence: 0.15, sheen: 0.7, sheenColor: 0xffd3e3, clearcoat: 0.5, clearcoatRoughness: 0.3 },
-    core: { ...CORE, color: 0x8c4f69, iridescence: 0.25, sheen: 0.6, sheenColor: 0xffc2d9 },
-    glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { shell: 0.04, core: 0.05, heart: 0.12, bloom: 0.03 },
-    line: 0xffbfd6, seam: 0xffc9dc, petal: 0xffc4d8, light: 0xff8fbf },
+  { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
+    shell: { ...SHELL, color: 0x958b8a, attenuationColor: 0xd9bb84, specularColor: 0xffd890, specularIntensity: 0.75, envMapIntensity: 0.36,
+      iridescence: 0.45, iridescenceIOR: 1.5, iridescenceThicknessRange: [380, 560], sheen: 0.3, sheenColor: 0xe8bf72, sheenRoughness: 0.35 },
+    // the inner petals kept dim (less reflection, sheen and coat), so each petal and its folds read clearly
+    core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.45, envMapIntensity: 0.16,
+      clearcoat: 0.25, iridescence: 0.4, iridescenceThicknessRange: [400, 600], sheen: 0.18, sheenColor: 0xffcf7a },
+    glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.04 },
+    line: 0xeedcb4, seam: 0xffdf9a, petal: 0xffe6bd, light: 0xf0c070 },
   { name: 'Opal',         // milky opal: an ethereal play of colour drifting between soft white, pearl, pastel blue
                             // and a subtle green, brighter toward the petal edges and shifting slowly (the opal wash)
     shell: { ...SHELL, color: 0xa9aeb6, roughness: 0.32, transmission: 0.5, attenuationColor: 0xe2f1f0, attenuationDistance: 2.2,
@@ -80,6 +75,12 @@ const LOOKS = [
       sheen: 0.3, sheenColor: 0xe6f3f7 },
     glow: { core: 0xeaf4fb, heart: 0xf4fbf4 }, lift: { heart: 0.04 }, opal: { shell: 0.4, core: 0.28 },
     line: 0xdcecee, seam: 0xf2fbff, petal: 0xeef5f4, light: 0xa8e0f0 },
+  { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
+    shell: { ...SHELL, color: 0xb88a9c, roughness: 0.55, thickness: 1.4, attenuationColor: 0xe6a2b9, attenuationDistance: 1.1, envMapIntensity: 0.42,
+      iridescence: 0.15, sheen: 0.4, sheenColor: 0xf0c0d2, clearcoat: 0.5, clearcoatRoughness: 0.3 }, // dimmer, so each petal reads
+    core: { ...CORE, color: 0x6e4254, envMapIntensity: 0.2, clearcoat: 0.3, iridescence: 0.2, sheen: 0.22, sheenColor: 0xf0b8cc }, // dim inner petals, as Gilding's
+    glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { heart: 0.06 },
+    line: 0xffbfd6, seam: 0xffc9dc, petal: 0xffc4d8, light: 0xff8fbf },
 ];
 const SWEEP = { duration: 1.6, band: 0.09, glow: 2.2 }; // seconds; seam width (world units) and brightness
 // Glow when fully open and when fully closed; it blends between them as the flower closes, so the page ends on a

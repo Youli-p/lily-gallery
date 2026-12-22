@@ -103,28 +103,51 @@
     </div>
   </div></section>
 
-  <!-- the finale: the lily blooms again behind the invitation (scroll.js). Put the email address in data-email. -->
+  <!-- the finale: the lily blooms again behind the invitation (scroll.js). The email address is on #hello-card below. -->
   <section class="sec contact" id="contact"><div class="contact-field" aria-hidden="true"></div><div class="wrap">
     <div class="num">[04]</div>
     <p class="avail"><span class="dot" aria-hidden="true"></span>Open to new projects · Vancouver</p>
     <h2 class="big">Have an idea? Let's grow it <i>together</i>.</h2>
     <p class="contact-sub">Commissions, collaborations, or just a hello. I usually reply within a few days.</p>
     <div class="cta-row">
-      <a class="hello" href="#contact" data-email=""><span class="hello-in">Say hello <span class="arr" aria-hidden="true">↗</span></span></a>
-      <button class="copy" type="button" hidden>Copy email</button>
+      <button class="hello" type="button" aria-haspopup="dialog" aria-controls="hello-card">Say hello <span class="arr" aria-hidden="true">↗</span></button>
     </div>
-    <div class="social"><a href="#contact">LinkedIn</a><span aria-hidden="true">·</span><a href="#contact">Instagram</a></div>
+    <div class="social"><a href="https://www.linkedin.com/in/youli-pan-0abb16250/" target="_blank" rel="noopener">LinkedIn</a><span aria-hidden="true" data-instagram hidden>·</span><a href="#contact" data-instagram hidden>Instagram</a></div>
   </div></section>
 </main>
+
+<!-- Instagram: every link to it is marked data-instagram and hidden until its address is known. To show them, set
+     each href to the profile URL (with target="_blank" rel="noopener") and remove "hidden" (and the dot in .social). -->
+<!-- "Say hello": the card that opens from the Contact button (src/contact.js). The address is never shown on the
+     page; Copy email puts it on the clipboard. It is kept in two halves (data-user, data-domain) so simple
+     address-harvesting bots that scan pages for "name@domain" don't pick it up. -->
+<dialog class="hello-card" id="hello-card" aria-labelledby="hello-title" data-user="panyoulili" data-domain="gmail.com">
+  <div class="hc-in">
+  <button class="hc-close" type="button" aria-label="Close">×</button>
+  <img class="hc-mark" src="/assets/logo.svg" alt="" width="28" height="33">
+  <h2 class="hc-title" id="hello-title">Say <i>hello</i></h2>
+  <p class="hc-sub">Copy my email and tell me a little about what you have in mind. I usually reply within a few days.</p>
+  <div class="hc-mail">
+    <button class="hc-copy" type="button"><span class="hc-copy-t">Copy email</span></button>
+  </div>
+  <p class="hc-note" aria-live="polite"></p>
+  <div class="hc-else">
+    <span class="hc-label">Or find me on</span>
+    <a href="https://www.linkedin.com/in/youli-pan-0abb16250/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="#contact" data-instagram hidden>Instagram ↗</a>
+    <a href="https://youlipan.framer.website" target="_blank" rel="noopener">Portfolio ↗</a>
+  </div>
+  </div>
+</dialog>
 
 <footer><div class="wrap">
   <div class="fcols">
     <div><div class="fname serif">Youli Pan</div><div class="ftag">Digital art &amp; side projects</div></div>
     <div><h2 class="fh">Work</h2><a href="#art">Digital Art</a><a href="#side">Side Projects</a></div>
     <div><h2 class="fh">Info</h2><a href="#about">About</a><a href="#contact">Contact</a></div>
-    <div><h2 class="fh">Elsewhere</h2><a href="https://youlipan.framer.website" target="_blank" rel="noopener">Professional portfolio ↗</a><a href="#contact">LinkedIn</a><a href="#contact">Instagram</a></div>
+    <div><h2 class="fh">Elsewhere</h2><a href="https://youlipan.framer.website" target="_blank" rel="noopener">Professional portfolio ↗</a><a href="https://www.linkedin.com/in/youli-pan-0abb16250/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="#contact" data-instagram hidden>Instagram ↗</a></div>
   </div>
-  <div class="fbottom"><span>© 2026 Youli Pan</span><span>Prototype · sample content</span></div>
+  <div class="fbottom"><span>© 2026 Youli Pan</span></div>
 </div></footer>
 
 <script type="module" src="/src/main.js"></script>
