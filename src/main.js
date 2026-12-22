@@ -34,7 +34,7 @@ if (debug) {
   import('./scroll.js').then(({ startSite }) => startSite(lily, { reduce, mobile }));
   import('./cursor.js').then(({ startCursor }) => startCursor({ reduce }));
   import('./viewer.js').then(({ startViewer }) => startViewer(ART, { reduce }));
-  import('./sound.js').then(({ startSound }) => startSound(lily));
+  import('./sound.js').then(({ startSound }) => startSound());
   import('./reimagine.js').then(({ startReimagine }) => startReimagine(lily));
   import('./contact.js').then(({ startContact }) => startContact({ reduce }));
 }
