@@ -1,4 +1,4 @@
-// "Reimagine Roselily": a small glass pill in the bottom-right corner that remakes the flower in another material
+// "Retune Roselily": a small glass pill in the bottom-right corner that remakes the flower in another material
 // (the looks are in lily.js, LOOKS). Each click moves to the next one; the new look sweeps up the flower.
 // It stays through the story and steps aside once the Digital Art section begins. Every visit starts on Frost.
 
@@ -6,7 +6,7 @@ export function startReimagine(lily) {
   const btn = document.createElement('button');
   btn.className = 'reimagine away';
   btn.type = 'button';
-  btn.innerHTML = '<span class="spark" aria-hidden="true">✦</span><span class="lbl">Reimagine Roselily</span>'
+  btn.innerHTML = '<span class="spark" aria-hidden="true">✦</span><span class="lbl">Retune Roselily</span>'
     + '<span class="name" aria-live="polite">' + lily.looks[0] + '</span>';
   document.body.append(btn);
   const name = btn.querySelector('.name'), spark = btn.querySelector('.spark');

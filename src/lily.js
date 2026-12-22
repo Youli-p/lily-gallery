@@ -47,14 +47,15 @@ const GLOW = { core: 0xe9c9ff, heart: 0xffd2e4 };
 // sweeps up the flower as it changes (seam). Frost, the first, is the flower as designed.
 const LOOKS = [
   // petal: the background petals' tint in this look (Frost keeps them plain white)
-  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, petal: 0xffffff },
+  // light: the colour of the seed scene's light and background glow (lilac-blue, gold, wine, rose, pearl-aqua)
+  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, petal: 0xffffff, light: 0x9a8cff },
   { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
     shell: { ...SHELL, color: 0xe2d9e6, attenuationColor: 0xf3dcb0, specularColor: 0xffd890, specularIntensity: 1,
       iridescence: 0.6, iridescenceIOR: 1.5, iridescenceThicknessRange: [380, 560], sheen: 0.45, sheenColor: 0xffd68a, sheenRoughness: 0.35 },
     core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.65, envMapIntensity: 0.28, // the inner petals a little dimmer, so the gold reads at the edges
       iridescenceThicknessRange: [400, 600], sheen: 0.32, sheenColor: 0xffcf7a },
     glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.06, bloom: 0.02 },
-    line: 0xeedcb4, seam: 0xffdf9a, petal: 0xffe6bd },
+    line: 0xeedcb4, seam: 0xffdf9a, petal: 0xffe6bd, light: 0xf0c070 },
   { name: 'Noir',         // a black lily: smoked, nearly black glass, quiet from afar; up close a fine silver sheen
                             // along the edges, deep wine-red where the glass is thickest, and a dim red ember at the heart
     shell: { ...SHELL, color: 0x1a1317, roughness: 0.5, transmission: 0.1, thickness: 1.6, attenuationColor: 0x420812, attenuationDistance: 0.3,
@@ -63,19 +64,22 @@ const LOOKS = [
     core: { ...CORE, color: 0x120a0d, roughness: 0.5, metalness: 0.1, iridescence: 0.08, sheen: 0.55, sheenColor: 0x6a1828, sheenRoughness: 0.5,
       clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.2 },
     glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 },
-    line: 0xa39ca8, seam: 0xe8dfe6, petal: 0x847880 },
+    line: 0xa39ca8, seam: 0xe8dfe6, petal: 0x847880, light: 0xa83a52 },
   { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
     shell: { ...SHELL, color: 0xf2bfd2, roughness: 0.55, thickness: 1.4, attenuationColor: 0xff8fb6, attenuationDistance: 0.7,
       iridescence: 0.15, sheen: 0.7, sheenColor: 0xffd3e3, clearcoat: 0.5, clearcoatRoughness: 0.3 },
     core: { ...CORE, color: 0x8c4f69, iridescence: 0.25, sheen: 0.6, sheenColor: 0xffc2d9 },
     glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { shell: 0.04, core: 0.05, heart: 0.12, bloom: 0.03 },
-    line: 0xffbfd6, seam: 0xffc9dc, petal: 0xffc4d8 },
-  { name: 'Opal',         // pearly white with a rainbow sheen that shifts as the flower moves
-    shell: { ...SHELL, color: 0xb9b4c4, roughness: 0.2, transmission: 0.55, attenuationColor: 0xe8e0ff, attenuationDistance: 2.4,
-      iridescence: 1, iridescenceIOR: 2, iridescenceThicknessRange: [300, 700], sheen: 0.1, sheenColor: 0xffffff, clearcoat: 1, clearcoatRoughness: 0.08 },
-    core: { ...CORE, color: 0x6f6a80, roughness: 0.3, iridescence: 1, iridescenceIOR: 2, iridescenceThicknessRange: [320, 760], sheen: 0.1, sheenColor: 0xfff4fb },
-    glow: { core: 0xf2e8ff, heart: 0xfff0f6 }, lift: { heart: 0.04 },
-    line: 0xe6e2ff, seam: 0xffffff, petal: 0xf0e8ff },
+    line: 0xffbfd6, seam: 0xffc9dc, petal: 0xffc4d8, light: 0xff8fbf },
+  { name: 'Opal',         // milky opal: an ethereal play of colour drifting between soft white, pearl, pastel blue
+                            // and a subtle green, brighter toward the petal edges and shifting slowly (the opal wash)
+    shell: { ...SHELL, color: 0xa9aeb6, roughness: 0.32, transmission: 0.5, attenuationColor: 0xe2f1f0, attenuationDistance: 2.2,
+      iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [260, 480], sheen: 0.25, sheenColor: 0xd8efef, sheenRoughness: 0.4,
+      clearcoat: 1, clearcoatRoughness: 0.12 },
+    core: { ...CORE, color: 0x727a86, roughness: 0.38, iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [280, 520],
+      sheen: 0.3, sheenColor: 0xe6f3f7 },
+    glow: { core: 0xeaf4fb, heart: 0xf4fbf4 }, lift: { heart: 0.04 }, opal: { shell: 0.4, core: 0.28 },
+    line: 0xdcecee, seam: 0xf2fbff, petal: 0xeef5f4, light: 0xa8e0f0 },
 ];
 const SWEEP = { duration: 1.6, band: 0.09, glow: 2.2 }; // seconds; seam width (world units) and brightness
 // Glow when fully open and when fully closed; it blends between them as the flower closes, so the page ends on a
@@ -317,29 +321,53 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   // Every flower material: the seam, and on the shell "lit from inside": the glow is strongest where you look
   // straight through the glass (the middle of a petal) and fades toward the edges, the way light inside a frosted
   // lamp shows. (GLOW_INSIDE is a define, so the two kinds get separate shader programs.)
-  const flowerMat = (m, inside) => {
+  // The opal wash (looks with `opal`): a milky play of colour cycling softly through soft white, pearl, pastel blue
+  // and a subtle green, set by the angle you see each part of the petal at and its place on the flower, drifting
+  // slowly over time, and stronger toward the edges, where real opal shows its colour.
+  const opalTime = { value: 0 };
+  const flowerMat = (m, inside, opal = 0) => {
     if (inside) m.defines = { ...m.defines, GLOW_INSIDE: '' };
+    if (opal) m.defines = { ...m.defines, OPAL: '' };
     m.clippingPlanes = [above];
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, seam);
+      Object.assign(shader.uniforms, seam, { opalTime, opalAmount: { value: opal } });
       shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', 'uniform vec3 seamColor; uniform float seamAmount, seamBand;\nvoid main() {')
+        .replace('void main() {', `uniform vec3 seamColor; uniform float seamAmount, seamBand, opalTime, opalAmount;
+        vec3 opalTone(float t) {          // soft white → pearl → pastel blue → subtle green → back, blended smoothly
+          t = fract(t) * 4.0;
+          vec3 c0 = vec3(0.93, 0.95, 0.98), c1 = vec3(0.97, 0.88, 0.93), c2 = vec3(0.55, 0.76, 1.0), c3 = vec3(0.58, 0.93, 0.76);
+          float f = smoothstep(0.0, 1.0, fract(t));
+          if (t < 1.0) return mix(c0, c1, f); if (t < 2.0) return mix(c1, c2, f); if (t < 3.0) return mix(c2, c3, f); return mix(c3, c0, f);
+        }
+        void main() {`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         #ifdef GLOW_INSIDE
           float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
           totalEmissiveRadiance *= mix(0.25, 1.0, pow(facing, 1.6));
         #endif
+        #ifdef OPAL
+          vec3 on = normalize(normal), ov = normalize(vViewPosition);
+          float opalEdge = 1.0 - abs(dot(on, ov));
+          float ot = opalEdge * 1.5 + dot(on, vec3(0.35, 0.55, 0.25)) * 0.9 + vViewPosition.y * 0.22 + opalTime * 0.025;
+          vec3 opalCol = opalTone(ot);
+          totalEmissiveRadiance += opalCol * opalAmount * 0.35 * (0.25 + 0.75 * opalEdge);
+        #endif
         #if NUM_CLIPPING_PLANES > 0
           float seamD = (clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz)) / seamBand;
           totalEmissiveRadiance += seamColor * seamAmount * exp(-seamD * seamD);
-        #endif`);
+        #endif`)
+        .replace('#include <opaque_fragment>', `
+        #ifdef OPAL
+          outgoingLight *= mix(vec3(1.0), opalCol * 1.06, min(0.8, opalAmount * (1.6 + 1.4 * opalEdge))); // the colour shows in the white, most at the edges
+        #endif
+        #include <opaque_fragment>`);
     };
     return m;
   };
   // one set of the three flower materials per look
   const makeSet = (L) => {
-    const heart = flowerMat(shell(L, L.glow.heart), true);
-    return { look: L, shell: flowerMat(shell(L), true), core: flowerMat(core(L.glow.core, L), false), heart };
+    const heart = flowerMat(shell(L, L.glow.heart), true, L.opal?.shell ?? 0);
+    return { look: L, shell: flowerMat(shell(L), true, L.opal?.shell ?? 0), core: flowerMat(core(L.glow.core, L), false, L.opal?.core ?? 0), heart };
   };
 
   // flower: outer group positioned in the scene; `model` holds the lily, scaled to ~3.4 units
@@ -354,6 +382,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   const mats = { shell: null, core: null, heart: null };
   let sets = [], lookIndex = 0, sweep = null;
   api.lineColor = { value: new THREE.Color(LOOKS[0].line) }; // the leaves, seed and sprout share it
+  api.lightColor = { value: new THREE.Color(LOOKS[0].light) }; // the seed scene's light (seed.js, scroll.js)
   const petalTint = new THREE.Color(LOOKS[0].petal);          // the background petals follow the look too
   api.looks = LOOKS.map((l) => l.name);
   api.render = () => composer.render();
@@ -649,7 +678,8 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
 
   const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const unfurl = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10)); // slow start, slow finish
-  api.update = () => {
+  api.update = (t = 0) => {
+    opalTime.value = t;
     const b = state.bloom;
     for (const p of parts) {
       if (!p.mesh.morphTargetInfluences) continue;
@@ -667,6 +697,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
       above.constant = -front; below.constant = front;
       seam.seamAmount.value = SWEEP.glow * Math.sin(Math.PI * Math.min(1, t * 1.15));
       api.lineColor.value.lerpColors(sweep.fromLine, sweep.toLine, Math.min(1, e / 0.4));
+      api.lightColor.value.lerpColors(sweep.fromLight, sweep.toLight, e);
       petalTint.lerpColors(sweep.fromPetal, sweep.toPetal, e);
       glow(sets[sweep.from]);
       bloom = mix('bloom', LOOKS[sweep.from]) * (1 - e) + bloom * e;
@@ -689,6 +720,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     above.constant = 1e4; below.constant = -1e4;
     seam.seamAmount.value = 0;
     api.lineColor.value.set(LOOKS[lookIndex].line);
+    api.lightColor.value.set(LOOKS[lookIndex].light);
     petalTint.set(LOOKS[lookIndex].petal);
     sweep = null;
   }
@@ -704,6 +736,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     sweep = { from, start: performance.now(), ms: reduce ? 1 : SWEEP.duration * 1000,
       y0: flowerBox.min.y - 0.15, y1: flowerBox.max.y + 0.15,
       fromLine: new THREE.Color(LOOKS[from].line), toLine: new THREE.Color(LOOKS[lookIndex].line),
+      fromLight: api.lightColor.value.clone(), toLight: new THREE.Color(LOOKS[lookIndex].light),
       fromPetal: new THREE.Color(LOOKS[from].petal), toPetal: new THREE.Color(LOOKS[lookIndex].petal) };
     wear(sets[from], false);
     wear(sets[lookIndex], true);

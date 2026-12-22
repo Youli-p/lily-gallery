@@ -30,7 +30,7 @@ const MOOD = {
   rise:   { gr: 36, gg: 30, gb: 62 },  // lilac dawn
 };
 const NARROW = {
-  hero:    { bloom: 1, orbit: 0.3, camR: 6.3, camY: 1.1, tilt: 0.6, sx: 0, sy: -0.15 },
+  hero:    { bloom: 1, orbit: 0.3, camR: 7.0, camY: 1.1, tilt: 0.6, sx: 0, sy: -0.17 },  // a touch smaller and higher on phones, so the name has room
   story1:  { bloom: 0.72, orbit: 0.7, camR: 8.2, camY: 1.0, tilt: 0.42, sx: 0, sy: -0.12 },
   story2:  { bloom: 0.38, orbit: 1.0, camR: 8.2, camY: 0.8, tilt: 0.22, sx: 0, sy: -0.12 },
   story3:  { rhythm: 1, bloom: 0, orbit: 1.25, camR: 7.8, camY: 0.7, tilt: 0.08, sx: 0, sy: -0.12 },
@@ -49,7 +49,10 @@ export function startSite(lily, { reduce }) {
   const chains = createChains(lily, { reduce });
   const seed = createSeed(lily);
   // seed scene: the flower dissolves into light as the seed appears (dust, seed), then it brightens (grow)
-  const morph = { size: 1, seed: 0, grow: 0, dust: 0, light: 0, centre: 0 };
+  const morph = { size: 1, seed: 0, grow: 0, dust: 0, light: 0, centre: 0, sink: 0 };
+  // before it breaks into light, the risen flower sinks (screen fraction, down)
+  const SINK = P === WIDE ? 0.16 : 0.12;
+  const SEED_MOOD = 52; // how bright the seed scene's background glow is (the look's light colour × this, out of 255)
   const dust = createDust(flower);
   const AWAY = P === WIDE ? { x: 0.75, y: 0 } : { x: 0, y: 0.85 };
   // while the thoughts on growing pass either side of it, the seed comes down to the middle of the screen
@@ -101,14 +104,19 @@ export function startSite(lily, { reduce }) {
     // the background petals fade away as the flower turns to dust: the seed part has none
     lily.updatePetals?.(t, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), Math.min(1, scrollY / innerHeight), 1 - morph.dust * (1 - gather));
     // shift the picture so the flower lands at (sx, sy) on screen without changing the camera angle
-    const w = innerWidth, h = innerHeight;
-    cam.setViewOffset(w, h, -(state.sx + away * AWAY.x) * w, -(state.sy + away * AWAY.y) * h, w, h);
+    const w = innerWidth, h = innerHeight, sink = morph.sink * SINK;
+    cam.setViewOffset(w, h, -(state.sx + away * AWAY.x) * w, -(state.sy + sink + away * AWAY.y) * h, w, h);
     // glow sits behind the flower and fades away with it on the way to the gallery
-    lily.setMood(state.gr, state.gg, state.gb, 0.5 + state.sx + away * AWAY.x, 0.5 + state.sy + away * AWAY.y, 1 - away);
+    // in the seed scene the background glow takes the look's light colour (dark), so the light and the page are one
+    // colour, after Noomo's feather; it changes with Reimagine. It blends in as the seed appears.
+    const lc = lily.lightColor.value, k = morph.seed;
+    const mood = [state.gr + (lc.r * SEED_MOOD - state.gr) * k, state.gg + (lc.g * SEED_MOOD - state.gg) * k, state.gb + (lc.b * SEED_MOOD - state.gb) * k];
+    lily.setMood(mood[0], mood[1], mood[2], 0.5 + state.sx + away * AWAY.x, 0.5 + state.sy + sink + away * AWAY.y, 1 - away);
     chains(t, { show: !pastArt ? 1 - slide.away : 0, bind: state.bind, rhythm: state.rhythm,
       pointer: pointer.on ? { x: pointer.tx, y: pointer.ty } : null });
-    seed(t, { x: state.sx + slide.away * AWAY.x, y: state.sy + SEED_Y + slide.away * AWAY.y + morph.centre * CENTRE,
-      show: !pastArt ? morph.seed : 0, grow: morph.grow, light: morph.light });
+    // the seed swells out of the sunken flower's spot and floats up to its place
+    seed(t, { x: state.sx + slide.away * AWAY.x, y: state.sy + SEED_Y + sink * (1 - morph.seed) ** 1.5 + slide.away * AWAY.y + morph.centre * CENTRE,
+      show: !pastArt ? morph.seed : 0, grow: morph.grow, light: morph.light, mood });
     dust(t, morph.dust * (1 - gather)); // in the seed scene the flower breaks into points of light (and gathers again at the end)
     lily.render();
     if (saved) Object.assign(state, saved);
@@ -144,7 +152,10 @@ export function startSite(lily, { reduce }) {
   // risen bloom dissolves into countless points of light that drift outward and fade, and the seed swells out of
   // that same spot as they thin (the two overlap, so there's never an empty frame) and drops to rest.
   // Then the seed glows on through the closing chapter and the thoughts, and moves on to Digital Art.
-  gsap.timeline({ scrollTrigger: { trigger: '#story-rebirth', start: 'top 75%', end: 'center 45%', scrub } })
+  // first, while "They rise" is still on screen, the flower slowly sinks
+  gsap.fromTo(morph, { sink: 0 }, { sink: 1, ease: 'power2.inOut', immediateRender: false,
+    scrollTrigger: { trigger: '#story-rebirth', start: 'top 85%', end: 'top 40%', scrub } });
+  gsap.timeline({ scrollTrigger: { trigger: '#story-rebirth', start: 'top 45%', end: 'center 45%', scrub } })
     .fromTo(morph, { dust: 0 }, { dust: 1, duration: 0.75, ease: 'power1.out', immediateRender: false }, 0.1)
     .fromTo(morph, { seed: 0 }, { seed: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, 0.5);
   // the seed brightens from 05 ("Every ending holds a beginning") through the closing thought
@@ -154,6 +165,15 @@ export function startSite(lily, { reduce }) {
   // thoughts on growing pass by; meanwhile the seed comes down to the middle of the screen between them
   gsap.fromTo(morph, { light: 0 }, { light: 1, ease: 'power1.inOut', immediateRender: false,
     scrollTrigger: { trigger: '#story-rebirth', start: 'center 45%', endTrigger: '#story-grow', end: 'top 30%', scrub } });
+  // once "How does an idea keep growing?" has come in, light bursts out from behind the seed (once each time you
+  // scroll down past that point; scrolling back above the chapter's start makes it ready again)
+  if (!reduce) {
+    let armed = true;
+    ScrollTrigger.create({ trigger: '#story-seed', start: 'top top', end: 'bottom bottom', onUpdate: (self) => {
+      if (armed && self.direction > 0 && self.progress > 0.3) { armed = false; seed.burst(); }
+      if (self.progress < 0.12) armed = true;
+    }, onLeaveBack: () => { armed = true; } });
+  }
   gsap.fromTo(morph, { centre: 0 }, { centre: 1, ease: 'power1.inOut', immediateRender: false,
     scrollTrigger: { trigger: '#story-grow', start: 'top 85%', end: 'top 20%', scrub } });
   // each thought: heading and text blur in word by word as it rises, out as it leaves; its hairline draws toward the seed
@@ -161,9 +181,6 @@ export function startSite(lily, { reduce }) {
     for (const part of el.querySelectorAll('h3, p')) scrubLine(part, { reduce, range: { trigger: el, start: 'top 88%', end: 'bottom 8%', hold: 1.6 } });
     ScrollTrigger.create({ trigger: el, start: 'top 75%', end: 'bottom 5%', toggleClass: 'drawn' });
   });
-  // the glow turns a deep green for new growth
-  gsap.fromTo(state, { ...MOOD.rise }, { gr: 12, gg: 34, gb: 32, ease: 'none', immediateRender: false,
-    scrollTrigger: { trigger: '#story-rebirth', start: 'top 75%', end: 'center 45%', scrub } });
   // the chains: they close round the flower as 02 arrives, and swing back to their corners as 03 arrives
   gsap.timeline({ scrollTrigger: { trigger: '#story-constraint', start: 'top 85%', endTrigger: '#story-end', end: 'center 50%', scrub } })
     .fromTo(state, { bind: 0 }, { bind: 1, duration: 1, ease: 'power1.inOut', immediateRender: false })
