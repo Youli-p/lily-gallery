@@ -120,7 +120,8 @@ main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the sid
 .line i{display:block;font-family:var(--serif);font-weight:400;font-style:italic;font-size:2.15em;line-height:.92;
   letter-spacing:var(--tr-accent);margin-top:.04em}
 .w{display:inline-block;will-change:transform,filter,opacity}
-@media (hover:none),(max-width:700px){.w{will-change:auto}} /* phones: words only fade (reveal.js) */
+/* phones (reveal.js): words only fade; the story's blocks each keep a steady layer of their own while scrolling */
+@media (hover:none),(max-width:700px){.w{will-change:auto}.line,.story-sub,.pr h3,.pr p{will-change:opacity;transform:translateZ(0)}}
 .line i{color:var(--pink)}
 /* the seed rests just above the middle: these two lines sit lower, leaving room between them and the seed */
 #story-rebirth>div,#story-seed>div{justify-content:flex-start;padding-top:42vh}
