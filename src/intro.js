@@ -59,7 +59,8 @@ export function startIntro(lily, { reduce, skip }) {
     gsap.set(mark, { opacity: 0, scale: 0.94 });
     tl.to(mark, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 0.05).to({}, { duration: 0 }, 0.6);
   }
-  tl.play();
+  const pace = matchMedia('(hover: none), (max-width: 700px)').matches ? 1.7 : 1; // phones: a quicker opening
+  tl.timeScale(pace).play();
   const played = new Promise((r) => tl.eventCallback('onComplete', r));
 
   // a click, key, scroll or touch skips ahead (once the flower is there, straight to the hand-off)
@@ -86,6 +87,7 @@ export function startIntro(lily, { reduce, skip }) {
     const target = document.querySelector('nav .mark img');
     const from = mark.getBoundingClientRect(), to = target ? target.getBoundingClientRect() : null;
     const out = gsap.timeline({ onComplete: done });
+    out.timeScale(pace > 1 ? 1.3 : 1);
     out.to(el.querySelectorAll('.intro-words, .intro-load'), { opacity: 0, duration: 0.3, ease: 'power1.in' }, 0);
     if (to && to.width) {
       const s = to.height / from.height;

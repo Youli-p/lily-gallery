@@ -43,7 +43,8 @@ export function createSeed(lily) {
   const seed = new THREE.Group();
   root.add(seed);
   const seedGlow = { value: 0 };
-  loadModel(SEED.url).then((gltf) => {
+  // far down the page, so it waits for the flower: less to download during the opening
+  lily.ready.catch(() => {}).then(() => loadModel(SEED.url)).then((gltf) => {
     const model = gltf.scene;
     model.position.y = -0.5;
     model.traverse((o) => {
