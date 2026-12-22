@@ -28,8 +28,11 @@ export function splitWords(el) {
   return el.querySelectorAll('.w');
 }
 
-const HIDDEN = { opacity: 0, x: 48, filter: 'blur(14px)' };
-const SHOWN = { opacity: 1, x: 0, filter: 'blur(0px)' };
+// On phones the words only fade, in place: phone browsers redraw moving, blurred words unsteadily (they shiver).
+const CALM = matchMedia('(hover: none), (max-width: 700px)').matches;
+const HIDDEN = CALM ? { opacity: 0 } : { opacity: 0, x: 48, filter: 'blur(14px)' };
+const SHOWN = CALM ? { opacity: 1 } : { opacity: 1, x: 0, filter: 'blur(0px)' };
+const gone = (x, blur) => (CALM ? { opacity: 0 } : { opacity: 0, x, filter: `blur(${blur}px)` });
 
 // Scroll-scrubbed: words blur in as the line rises into view and blur out again as it leaves.
 // `range` swaps in other scroll positions, e.g. to hold a line on screen through a pinned scene.
@@ -43,7 +46,7 @@ export function scrubLine(el, { reduce, range } = {}) {
   gsap.timeline({ scrollTrigger: { trigger: range?.trigger ?? el, start, end: range?.end ?? 'bottom 10%', scrub: 0.6 } })
     .fromTo(words, HIDDEN, { ...SHOWN, stagger: 0.12, duration: 0.5, ease: 'power2.out' })
     .to(words, { duration: range?.hold ?? 0.9 }) // hold, fully sharp, while it's in the middle of the screen
-    .to(words, { opacity: 0, x: -36, filter: 'blur(12px)', stagger: 0.08, duration: 0.45, ease: 'power2.in' });
+    .to(words, { ...gone(-36, 12), stagger: 0.08, duration: 0.45, ease: 'power2.in' });
 }
 
 // One story chapter, after Noomo: its text stays still in the middle of the screen (it is sticky, see style.css)
@@ -69,8 +72,8 @@ export function scrubChapter(section, { reduce, start = 'top top' } = {}) {
     .to({}, { duration: 1.7 })  // hold, fully sharp, while the scene changes round it
     .addLabel('out')
     .to(box, { '--veil': 0, duration: 0.5, ease: 'power1.in' }, 'out+=0.1')
-    .to(lw, { opacity: 0, x: -36, filter: 'blur(12px)', stagger: 0.06, duration: 0.4, ease: 'power2.in' }, 'out')
-    .to(sw, { opacity: 0, x: -24, filter: 'blur(10px)', stagger: 0.02, duration: 0.4, ease: 'power2.in' }, 'out+=0.05');
+    .to(lw, { ...gone(-36, 12), stagger: 0.06, duration: 0.4, ease: 'power2.in' }, 'out')
+    .to(sw, { ...gone(-24, 10), stagger: 0.02, duration: 0.4, ease: 'power2.in' }, 'out+=0.05');
 }
 
 // Played once when the element enters the viewport (section headings, quotes).

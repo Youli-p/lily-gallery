@@ -141,6 +141,8 @@ export function startSite(lily, { reduce }) {
   }
   // the flower, chains and seed glide after the scroll for about 1.5 s, so the story eases along
   const scrub = reduce ? true : 1.5;
+  // don't re-measure the page each time a phone's address bar slides away or back: it makes things jump
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', endTrigger: '#story-rise', end: 'bottom bottom', scrub } })
     // explicit start values, so reloading mid-page or scrolling back up always lands on the right pose
