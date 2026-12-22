@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -39,6 +40,44 @@ const CORE = {
 };
 // The light inside the flower: a pale rose-lilac, warmer at the heart (stamens).
 const GLOW = { core: 0xe9c9ff, heart: 0xffd2e4 };
+
+// "Reimagine": the flower can be remade in other materials (the button bottom right steps through them). Each look
+// is the outer petals and pistil (shell), the inner petals (core), the light inside (glow), extra glow on top of
+// the usual (lift), the colour of the line-drawn leaves, seed and sprout (line), and of the seam of light that
+// sweeps up the flower as it changes (seam). Frost, the first, is the flower as designed.
+const LOOKS = [
+  // petal: the background petals' tint in this look (Frost keeps them plain white)
+  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, petal: 0xffffff },
+  { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
+    shell: { ...SHELL, color: 0xe2d9e6, attenuationColor: 0xf3dcb0, specularColor: 0xffd890, specularIntensity: 1,
+      iridescence: 0.6, iridescenceIOR: 1.5, iridescenceThicknessRange: [380, 560], sheen: 0.45, sheenColor: 0xffd68a, sheenRoughness: 0.35 },
+    core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.65, envMapIntensity: 0.28, // the inner petals a little dimmer, so the gold reads at the edges
+      iridescenceThicknessRange: [400, 600], sheen: 0.32, sheenColor: 0xffcf7a },
+    glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.06, bloom: 0.02 },
+    line: 0xeedcb4, seam: 0xffdf9a, petal: 0xffe6bd },
+  { name: 'Noir',         // a black lily: smoked, nearly black glass, quiet from afar; up close a fine silver sheen
+                            // along the edges, deep wine-red where the glass is thickest, and a dim red ember at the heart
+    shell: { ...SHELL, color: 0x1a1317, roughness: 0.5, transmission: 0.1, thickness: 1.6, attenuationColor: 0x420812, attenuationDistance: 0.3,
+      iridescence: 0.2, iridescenceIOR: 1.6, iridescenceThicknessRange: [260, 420], sheen: 0.45, sheenColor: 0xa9a4b0, sheenRoughness: 0.2,
+      clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.28 },
+    core: { ...CORE, color: 0x120a0d, roughness: 0.5, metalness: 0.1, iridescence: 0.08, sheen: 0.55, sheenColor: 0x6a1828, sheenRoughness: 0.5,
+      clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.2 },
+    glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 },
+    line: 0xa39ca8, seam: 0xe8dfe6, petal: 0x847880 },
+  { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
+    shell: { ...SHELL, color: 0xf2bfd2, roughness: 0.55, thickness: 1.4, attenuationColor: 0xff8fb6, attenuationDistance: 0.7,
+      iridescence: 0.15, sheen: 0.7, sheenColor: 0xffd3e3, clearcoat: 0.5, clearcoatRoughness: 0.3 },
+    core: { ...CORE, color: 0x8c4f69, iridescence: 0.25, sheen: 0.6, sheenColor: 0xffc2d9 },
+    glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { shell: 0.04, core: 0.05, heart: 0.12, bloom: 0.03 },
+    line: 0xffbfd6, seam: 0xffc9dc, petal: 0xffc4d8 },
+  { name: 'Opal',         // pearly white with a rainbow sheen that shifts as the flower moves
+    shell: { ...SHELL, color: 0xb9b4c4, roughness: 0.2, transmission: 0.55, attenuationColor: 0xe8e0ff, attenuationDistance: 2.4,
+      iridescence: 1, iridescenceIOR: 2, iridescenceThicknessRange: [300, 700], sheen: 0.1, sheenColor: 0xffffff, clearcoat: 1, clearcoatRoughness: 0.08 },
+    core: { ...CORE, color: 0x6f6a80, roughness: 0.3, iridescence: 1, iridescenceIOR: 2, iridescenceThicknessRange: [320, 760], sheen: 0.1, sheenColor: 0xfff4fb },
+    glow: { core: 0xf2e8ff, heart: 0xfff0f6 }, lift: { heart: 0.04 },
+    line: 0xe6e2ff, seam: 0xffffff, petal: 0xf0e8ff },
+];
+const SWEEP = { duration: 1.6, band: 0.09, glow: 2.2 }; // seconds; seam width (world units) and brightness
 // Glow when fully open and when fully closed; it blends between them as the flower closes, so the page ends on a
 // glowing bud. shell/core/heart: how strongly each part glows; bloom: how far the light spills into the dark.
 const GLOW_OPEN = { shell: 0.0, core: 0.0, heart: 0.06, bloom: 0.06 };
@@ -115,6 +154,15 @@ function makePetalGeometry(o = {}) {
 // you (outlines, folds), and, through the model's normal map, along its veins. Where a leaf faces you it stays clear.
 // It fades in between heights fade[0] → fade[1] (model units), and `top` (a uniform the caller can move) cuts
 // everything above top.value.x off softly over top.value.y units: raise it to make a plant grow upward.
+// `strength` and `color` may be a value or a uniform ({ value }) the caller changes, e.g. to fade it in.
+// The models are meshopt-compressed (gltf-transform meshopt): this loads one, once, however many places ask for it.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const loaded = new Map();
+export function loadModel(url) {
+  if (!loaded.has(url)) loaded.set(url, loader.loadAsync(url));
+  return loaded.get(url);
+}
+
 export function lineDrawn(src, { color, strength, sharp, veins, fade, top = { value: new THREE.Vector2(1e9, 1) } }) {
   const lm = new THREE.MeshStandardMaterial({
     normalMap: src.normalMap, normalScale: new THREE.Vector2(veins, veins),
@@ -122,7 +170,7 @@ export function lineDrawn(src, { color, strength, sharp, veins, fade, top = { va
   });
   lm.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, {
-      lineColor: { value: new THREE.Color(color) }, lineStrength: { value: strength },
+      lineColor: color?.value ? color : { value: new THREE.Color(color) }, lineStrength: typeof strength === 'object' ? strength : { value: strength },
       lineSharp: { value: sharp }, lineFade: { value: new THREE.Vector2(...fade) }, lineTop: top,
     });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vPlantY;')
@@ -137,14 +185,29 @@ export function lineDrawn(src, { color, strength, sharp, veins, fade, top = { va
   return lm;
 }
 
-export function createLilyScene(canvas, { debug = false, reduce = false, mobile = false } = {}) {
+export function createLilyScene(canvas, { reduce = false, mobile = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+  // How sharp to draw, from best to cheapest. On computers with a retina (2×) screen it draws at the screen's full
+  // sharpness. What made that slow before was multisampling (smoothing edges by drawing each pixel 4 times): at 2× it
+  // fell to 29 frames a second, without it it holds 60 (measured at 1440×900), and at 2× the pixels are small enough
+  // that edges look smooth anyway. If a computer can't keep up, it steps down gently: 1.75×, 1.5×, then 1.25× and 1×
+  // with multisampling back on. Phones keep 1.25× → 1×. (All the scripts, chain physics included, take under 1 ms a frame.)
+  const dpr = devicePixelRatio || 1;
+  const QUALITY = !mobile && dpr >= 1.5
+    ? [{ pr: Math.min(dpr, 2), samples: 0 }, { pr: 1.75, samples: 0 }, { pr: 1.5, samples: 0 }, { pr: 1.25, samples: 4 }, { pr: 1, samples: 4 }]
+      .filter((q, i) => i === 0 || q.pr < Math.min(dpr, 2))
+    : dpr >= 1.25 ? [{ pr: 1.25, samples: 4 }, { pr: 1, samples: 4 }] : [{ pr: 1, samples: 4 }];
+  let level = 0;
+  renderer.setPixelRatio(QUALITY[0].pr);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.8;
-  // frosted glass re-renders what is behind it; at half resolution on phones it looks the same (it's blurred anyway)
-  if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = mobile ? 0.5 : 0.75;
+  // The glass re-renders what is behind it, then blurs it (it's frosted), so that picture can be drawn smaller
+  // without any visible change: half size on retina computers, where it saves the most. (The petals' own edges and
+  // folds are drawn at full sharpness either way.)
+  if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = mobile ? 0.75 : QUALITY[0].samples ? 1 : 0.5;
+
+  renderer.localClippingEnabled = true; // used by the Reimagine sweep
 
   const scene = new THREE.Scene();
   // Background: near-black with a soft coloured glow behind the flower. Its colour and strength change per
@@ -188,7 +251,10 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
   const fill = new THREE.DirectionalLight(0xffc9e6, 0.3); fill.position.set(-4, -1, 3); scene.add(fill);
 
   // Soft bloom: only the brightest parts (the inner glow) bleed light into the dark around them.
-  const composer = new EffectComposer(renderer);
+  // the effects render into an off-screen image, which skips the canvas's own antialiasing: it gets its own
+  // multisampling when the quality step asks for it (see QUALITY)
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(),
+    innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: QUALITY[0].samples }));
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.addPass(new RenderPass(scene, cam));
   const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), GLOW_OPEN.bloom, 0.6, 0.9);
@@ -234,23 +300,46 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
     return m;
   };
   const col = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /color/i.test(k) ? new THREE.Color(v) : v]));
-  const shell = () => new THREE.MeshPhysicalMaterial({
-    ...col(SHELL), side: THREE.DoubleSide,
-    emissive: new THREE.Color(GLOW.core), emissiveIntensity: 0,
-  });
-  const core = (glow) => new THREE.MeshPhysicalMaterial({
-    ...col(CORE), side: THREE.DoubleSide,
+  const shell = (L = LOOKS[0], glow = L.glow.core) => new THREE.MeshPhysicalMaterial({
+    ...col(L.shell), side: THREE.DoubleSide,
     emissive: new THREE.Color(glow), emissiveIntensity: 0,
   });
-  // "Lit from inside" on the shell: the glow is strongest where you look straight through the glass (the middle
-  // of a petal) and fades toward the edges, the way light inside a frosted lamp shows.
-  const glowFromInside = (m) => {
+  const core = (glow, L = LOOKS[0]) => new THREE.MeshPhysicalMaterial({
+    ...col(L.core), side: THREE.DoubleSide,
+    emissive: new THREE.Color(glow), emissiveIntensity: 0,
+  });
+  // The Reimagine sweep: while the flower changes, its old material is cut away above a rising line (`above`) and
+  // its new one, drawn on a copy of each part, below it (`below`), with a seam of light along the line.
+  // At rest, `above` sits far below the flower, so nothing is cut.
+  const above = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e4);
+  const below = new THREE.Plane(new THREE.Vector3(0, -1, 0), -1e4);
+  const seam = { seamColor: { value: new THREE.Color(LOOKS[0].seam) }, seamAmount: { value: 0 }, seamBand: { value: SWEEP.band } };
+  // Every flower material: the seam, and on the shell "lit from inside": the glow is strongest where you look
+  // straight through the glass (the middle of a petal) and fades toward the edges, the way light inside a frosted
+  // lamp shows. (GLOW_INSIDE is a define, so the two kinds get separate shader programs.)
+  const flowerMat = (m, inside) => {
+    if (inside) m.defines = { ...m.defines, GLOW_INSIDE: '' };
+    m.clippingPlanes = [above];
     m.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
-        totalEmissiveRadiance *= mix(0.25, 1.0, pow(facing, 1.6));`);
+      Object.assign(shader.uniforms, seam);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', 'uniform vec3 seamColor; uniform float seamAmount, seamBand;\nvoid main() {')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        #ifdef GLOW_INSIDE
+          float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
+          totalEmissiveRadiance *= mix(0.25, 1.0, pow(facing, 1.6));
+        #endif
+        #if NUM_CLIPPING_PLANES > 0
+          float seamD = (clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz)) / seamBand;
+          totalEmissiveRadiance += seamColor * seamAmount * exp(-seamD * seamD);
+        #endif`);
     };
     return m;
+  };
+  // one set of the three flower materials per look
+  const makeSet = (L) => {
+    const heart = flowerMat(shell(L, L.glow.heart), true);
+    return { look: L, shell: flowerMat(shell(L), true), core: flowerMat(core(L.glow.core, L), false), heart };
   };
 
   // flower: outer group positioned in the scene; `model` holds the lily, scaled to ~3.4 units
@@ -263,13 +352,17 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
   const state = { bloom: 1, camR: 9, camY: 1.2, orbit: 0, lookY: 0, lookX: 0, sx: 0, sy: 0, tilt: 0 };
   const api = { scene, cam, renderer, composer, flower, model, parts, state, ready: null, setMood };
   const mats = { shell: null, core: null, heart: null };
+  let sets = [], lookIndex = 0, sweep = null;
+  api.lineColor = { value: new THREE.Color(LOOKS[0].line) }; // the leaves, seed and sprout share it
+  const petalTint = new THREE.Color(LOOKS[0].petal);          // the background petals follow the look too
+  api.looks = LOOKS.map((l) => l.name);
   api.render = () => composer.render();
 
 
   const PART_NAME = /^(glass_petal_\d+|silver_petal_\d+|inner_cup|stamens|base)/;
   const partName = (o) => { for (let x = o; x; x = x.parent) { const m = x.name.match(PART_NAME); if (m) return m[1]; } return o.name; };
 
-  api.ready = new GLTFLoader().loadAsync(MODEL_URL).then((gltf) => {
+  api.ready = loadModel(MODEL_URL).then((gltf) => {
     const root = gltf.scene;
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root);
@@ -280,20 +373,38 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
     model.position.copy(center).multiplyScalar(-k);
     model.add(root);
 
-    mats.shell = glowFromInside(shell());
-    mats.core = core(GLOW.core);
-    mats.heart = core(GLOW.heart);
-    root.traverse((m) => {
-      if (!m.isMesh) return;
+    // the pistil and stamens are the same material as the outer petals (their own copy, so the heart can glow on
+    // its own as the bud closes)
+    sets = LOOKS.map(makeSet);
+    Object.assign(mats, sets[0]);
+    const meshes = [];
+    root.traverse((m) => { if (m.isMesh) meshes.push(m); });
+    for (const m of meshes) {
       const name = partName(m);
       const group = name.startsWith('glass') ? 'glass' : 'silver';
-      m.material = group === 'glass' ? mats.shell : name === 'stamens' ? mats.heart : mats.core;
-      m.renderOrder = group === 'glass' ? 2 : 0;
+      const role = group === 'glass' ? 'shell' : name === 'stamens' ? 'heart' : 'core';
+      m.material = mats[role];
+      m.renderOrder = group === 'glass' || name === 'stamens' ? 2 : 0;
+      // its copy for the Reimagine sweep: same shape (sharing the opening/closing), hidden until a change
+      const twin = new THREE.Mesh(m.geometry, m.material);
+      twin.morphTargetInfluences = m.morphTargetInfluences;
+      twin.renderOrder = m.renderOrder;
+      twin.visible = false;
+      m.add(twin);
       const budIndex = m.morphTargetDictionary?.bud ?? 0;
       m.geometry.computeBoundingBox();
-      parts.push({ name, group, mesh: m, pivot: m, budIndex, center: m.geometry.boundingBox.getCenter(new THREE.Vector3()),
+      parts.push({ name, group, role, mesh: m, twin, pivot: m, budIndex, center: m.geometry.boundingBox.getCenter(new THREE.Vector3()),
         verts: m.geometry.attributes.position.count, glassMat: m.material });
-    });
+    }
+    // api.prepare() gets every look's shaders ready, so the first change doesn't stutter. It is called when the
+    // pointer reaches the Reimagine button, not on load: compiling them then slowed the opening seconds.
+    let prepared = false;
+    api.prepare = () => {
+      if (prepared) return; prepared = true;
+      const warm = new THREE.Group();
+      for (const set of sets.slice(1)) for (const r of ['shell', 'core', 'heart']) warm.add(new THREE.Mesh(meshes[0].geometry, set[r]));
+      renderer.compileAsync?.(warm, cam, scene).catch(() => {});
+    };
     parts.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     // the order petals unfold in: outer petals, inner petals, then cup, stamens (the base moves with the first)
     const rank = (n) => (n.startsWith('glass') ? 0 : n.startsWith('silver') ? 1 : n === 'inner_cup' ? 2 : n === 'stamens' ? 3 : -1);
@@ -344,7 +455,7 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     })();
-    const tint = [0xdcd8ff, 0xcfdcff, 0xe8d6ff];
+    const tint = [0xffffff, 0xf2f2f2, 0xe6e6e6]; // neutral white, no colour cast
     // After Veldara: a handful of medium petals, all near the edges of the screen (some partly cut off by it),
     // never in the middle where the flower and the text are, and none so small or far that they read as specks.
     // They travel with the camera, so the layout holds while it swings round the flower. A couple more fade in once
@@ -371,7 +482,7 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
       m.scale.set(size * (0.85 + rand() * 0.3), size, size);
       m.renderOrder = -1;
       m.userData = {
-        hy, y0: y, x0: x, late, opacity: mat.opacity,
+        hy, d, y0: y, x0: x, late, tint: mat.color.clone(), opacity: mat.opacity, apart: 1, // apart: 1 shown, 0 dissolved (it overlapped another)
         parallax: hy * 2 * PETALS.parallax,                         // how far it moves over the whole page's scroll
         vy: -(0.02 + rand() * 0.04),                                 // drifting slowly down, like falling petals
         spin: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(0.2),
@@ -380,9 +491,31 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
       petals.add(m);
     }
   }
+  // Petals that drift over one another: the farther one dissolves gradually until they part, then comes back.
+  // Checked on screen, nearest first; a petal only gives way to one that is itself staying.
+  const OVERLAP = { reach: 0.42, fade: 0.7 }; // reach: a petal's footprint radius, as a share of its length; fade: per second
+  const byDepth = () => petals.children.slice().sort((a, b) => a.userData.d - b.userData.d);
+  let order = null;
+  const settleOverlaps = (dt, pastHero) => {
+    order ||= byDepth();
+    const kept = [];
+    for (const m of order) {
+      const u = m.userData;
+      if (u.late && pastHero < 0.01) { u.apart = 0; continue; }
+      // where it is on screen, in half-screen-heights (all petals share one view, so this compares across depths)
+      const x = m.position.x / u.hy, y = m.position.y / u.hy, r = (m.scale.y * OVERLAP.reach) / u.hy;
+      const hit = kept.some((k) => Math.hypot(k.x - x, k.y - y) < k.r + r);
+      if (!hit) kept.push({ x, y, r });
+      const goal = hit ? 0 : 1;
+      u.apart += Math.sign(goal - u.apart) * Math.min(Math.abs(goal - u.apart), dt * OVERLAP.fade);
+    }
+  };
+
   let last = 0, lastScroll = 0, flutter = 0;
   // pastHero: 0 on the opening screen → 1 once scrolled a screen down (brings in the second set of petals)
-  api.updatePetals = (t, scrollProgress = 0, pastHero = 1) => {
+  // show: 1 = petals shown, 0 = all faded out (the seed part has none)
+  api.updatePetals = (t, scrollProgress = 0, pastHero = 1, show = 1) => {
+    petals.visible = show > 0.01;
     petals.position.copy(cam.position);
     petals.quaternion.copy(cam.quaternion);
     const dt = Math.min(0.05, t - last); last = t;
@@ -401,7 +534,13 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
       // scrolling carries them up the screen; off the top, they come back in from below
       const H = u.hy * 2.4, y = u.y0 + scrollProgress * u.parallax + H / 2;
       m.position.y = ((y % H) + H) % H - H / 2;
-      if (u.late) { m.material.opacity = u.opacity * pastHero; m.visible = pastHero > 0.01; }
+    }
+    settleOverlaps(reduce ? 1 : dt, pastHero);
+    for (const m of petals.children) {
+      const u = m.userData, a = u.apart * u.apart * (3 - 2 * u.apart); // eased, so it dissolves softly
+      m.material.opacity = u.opacity * show * a * (u.late ? pastHero : 1);
+      m.material.color.copy(u.tint).multiply(petalTint);
+      m.visible = m.material.opacity > 0.002;
     }
   };
   api.petals = petals;
@@ -479,11 +618,11 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
     leaves.position.copy(end);
     mesh.add(leaves);
     // Drawn as glowing line-work (see lineDrawn at the top of this file). Fades out toward the foot.
-    new GLTFLoader().loadAsync(LEAVES.url).then((g) => {
-      const plant = g.scene;
+    loadModel(LEAVES.url).then((g) => {
+      const plant = g.scene.clone(true);
       plant.traverse((m) => {
         if (!m.isMesh) return;
-        m.material = lineDrawn(m.material, { color: LEAVES.line.color, strength: LEAVES.line.strength,
+        m.material = lineDrawn(m.material, { color: api.lineColor, strength: LEAVES.line.strength,
           sharp: LEAVES.line.sharp, veins: LEAVES.line.veins, fade: LEAVES.fade });
         m.renderOrder = 3;
       });
@@ -518,15 +657,89 @@ export function createLilyScene(canvas, { debug = false, reduce = false, mobile 
       p.mesh.morphTargetInfluences[p.budIndex] = 1 - unfurl(f);
     }
     // inner glow: faint when open, full in the closed bud
-    const g = ease(1 - b), mix = (k) => GLOW_OPEN[k] + (GLOW_BUD[k] - GLOW_OPEN[k]) * g;
-    if (mats.shell) {
-      mats.shell.emissiveIntensity = mix('shell');
-      mats.core.emissiveIntensity = mix('core');
-      mats.heart.emissiveIntensity = mix('heart');
+    const g = ease(1 - b), mix = (k, L) => GLOW_OPEN[k] + (GLOW_BUD[k] - GLOW_OPEN[k]) * g + (L.lift?.[k] ?? 0);
+    const glow = (set) => { for (const k of ['shell', 'core', 'heart']) set[k].emissiveIntensity = mix(k, set.look); };
+    let bloom = mix('bloom', LOOKS[lookIndex]);
+    if (sweep) {
+      // the new look rises up the flower from the stem to the petal tips; the leaves change first
+      const t = Math.min(1, (performance.now() - sweep.start) / sweep.ms), e = t * t * (3 - 2 * t);
+      const front = sweep.y0 + (sweep.y1 - sweep.y0) * e;
+      above.constant = -front; below.constant = front;
+      seam.seamAmount.value = SWEEP.glow * Math.sin(Math.PI * Math.min(1, t * 1.15));
+      api.lineColor.value.lerpColors(sweep.fromLine, sweep.toLine, Math.min(1, e / 0.4));
+      petalTint.lerpColors(sweep.fromPetal, sweep.toPetal, e);
+      glow(sets[sweep.from]);
+      bloom = mix('bloom', LOOKS[sweep.from]) * (1 - e) + bloom * e;
+      if (t >= 1) endSweep();
     }
-    bloomPass.strength = mix('bloom');
+    if (mats.shell) glow(mats);
+    bloomPass.strength = bloom;
     placeStem();
   };
+
+  // Reimagine: change the flower to the next look (returns its name)
+  const flowerBox = new THREE.Box3();
+  function wear(set, twins) {
+    for (const p of parts) (twins ? p.twin : p.mesh).material = set[p.role];
+    for (const r of ['shell', 'core', 'heart']) set[r].clippingPlanes = [twins ? below : above];
+  }
+  function endSweep() {
+    wear(sets[lookIndex], false);
+    for (const p of parts) p.twin.visible = false;
+    above.constant = 1e4; below.constant = -1e4;
+    seam.seamAmount.value = 0;
+    api.lineColor.value.set(LOOKS[lookIndex].line);
+    petalTint.set(LOOKS[lookIndex].petal);
+    sweep = null;
+  }
+  api.reimagine = () => {
+    if (!sets.length) return LOOKS[lookIndex].name;
+    if (sweep) endSweep();
+    const from = lookIndex;
+    lookIndex = (lookIndex + 1) % LOOKS.length;
+    Object.assign(mats, sets[lookIndex]);
+    flowerBox.makeEmpty();
+    for (const p of parts) if (p.mesh.visible) flowerBox.expandByObject(p.mesh, false);
+    seam.seamColor.value.set(LOOKS[lookIndex].seam);
+    sweep = { from, start: performance.now(), ms: reduce ? 1 : SWEEP.duration * 1000,
+      y0: flowerBox.min.y - 0.15, y1: flowerBox.max.y + 0.15,
+      fromLine: new THREE.Color(LOOKS[from].line), toLine: new THREE.Color(LOOKS[lookIndex].line),
+      fromPetal: new THREE.Color(LOOKS[from].petal), toPetal: new THREE.Color(LOOKS[lookIndex].petal) };
+    wear(sets[from], false);
+    wear(sets[lookIndex], true);
+    for (const p of parts) p.twin.visible = true;
+    return LOOKS[lookIndex].name;
+  };
+
+  function applyQuality() {
+    const q = QUALITY[level];
+    for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = q.samples; t.dispose(); }
+    renderer.setPixelRatio(q.pr); composer.setPixelRatio(q.pr);
+    renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  }
+  // Watch the frame rate: if it stays under ~45 a second for two stretches in a row, step down one quality level
+  // (never back up, so it doesn't flicker between two). The first seconds after loading are slow at any sharpness (files
+  // loading, the opening animation), so it starts 7 s after the flower has loaded, and skips
+  // stretches where the tab was hidden or one long pause (a file loading, a jump in the page) would skew the count.
+  if (QUALITY.length > 1) {
+    let start = 0, frames = 0, prev = 0, slow = 0, wait = Infinity;
+    const watch = (now) => {
+      if (now > wait) {
+        if (!start || now - prev > 200 || document.hidden) { start = now; frames = 0; }
+        else if (++frames && now - start > 2000) {
+          slow = frames * 1000 / (now - start) < 45 ? slow + 1 : 0;
+          if (slow >= 2) { level++; applyQuality(); slow = 0; wait = now + 2000; }
+          start = 0;
+        }
+      }
+      prev = now;
+      if (level < QUALITY.length - 1) requestAnimationFrame(watch);
+    };
+    api.ready.then(() => { wait = performance.now() + 7000; requestAnimationFrame(watch); });
+  }
+  // Rebuild the off-screen images once the flower has loaded and drawn a frame. As first set up they draw ~25% slower
+  // (44 frames a second instead of 60 at the same size, measured); rebuilding them at the same size clears it.
+  api.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(applyQuality)));
 
   addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight);

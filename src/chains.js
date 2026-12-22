@@ -1,19 +1,46 @@
 import * as THREE from 'three';
 
-// "Dancing in Chains": two quiet chains cut across opposite corners of the screen (top left, bottom right), hanging
-// in a gentle sag and swaying a little, like chains slung from just outside the frame. They're placed in screen
-// space every frame, so they stay in their corners however the camera moves, and fade out with the flower.
+// "Dancing in Chains", told with the flower, as a real hanging chain: each chain is a string of points kept a
+// link's length apart, pulled down by gravity, slowed by damping, and kept out of the flower (an invisible capsule
+// round its neck and a ball round its bloom), so it sags, drapes and swings like metal. Scrolling only moves the
+// chain's two ends, never its shape:
+//   hero, 01: the top chain hangs from just outside the top-left corner to just outside the top-right one, drawn
+//      fairly taut, so only the low middle of its curve dips into view along the top edge; the bottom-right
+//      chain hangs in its corner;
+//   02 the constraint (bind 0 → 1): more chain is paid out at the top left, so with both ends still held at the
+//      corners the middle drops lower across the screen, sagging under its own weight;
+//   03 the rhythm: the chain is reeled back in (bind → 0) and strains taut again, back where it was in the hero;
+//   (in 02 the top chain's middle drops past the middle of the screen; the bottom-right one sags out of its corner)
+//   04 onward: they stay as in the hero (they leave with the flower on the way to Digital Art).
+// The chain's free end is carried like a weight on a hand: a damped spring pulls it toward where scroll puts it,
+// so it has momentum, trails a little and settles, and the chain hanging from it swings with it. The cursor is a
+// small soft ball that nudges the links it passes, so a chain sways a little and settles back.
+// Chain is fed out of (and back into) the off-screen corner as the distance it has to cover changes, like chain
+// paid out through a hawse hole, so its links never stretch.
 
 const CHAIN = {
-  // each chain runs between two points given in screen coordinates (-1…1, y up), just outside the frame
   runs: [
-    { a: [-1.06, 0.42], b: [-0.5, 1.06], sag: 0.12 },  // across the top-left corner
-    { a: [1.06, -0.42], b: [0.5, -1.06], sag: 0.12 },  // across the bottom-right corner
+    // a, b: where its two ends are held (screen position: -1..1 across, -1..1 up; past ±1 is off screen).
+    // dip: how far down the screen its lowest point hangs (0 = top edge, 1 = bottom), at rest (hero, 03) and bound
+    // (02); the chain gets the length that hangs it there, on any screen shape. slack: or, a fixed extra length
+    // 02 is the turn of the story (reality draws its lines), so the chains move a long way: the top one drops past
+    // the middle of the screen, right across the flower, and the bottom-right one sags out of its corner
+    { a: [-1.08, 1.12], b: [1.08, 1.12], dip: [0.1, 0.6], at: 0 },        // across the top, corner to corner
+    { a: [1.12, -0.46], b: [0.5, -1.12], slack: [1.12, 1.55], at: Math.PI }, // bottom right
   ],
-  depth: 3.2,                                    // distance from the camera
-  link: { len: 0.1, width: 0.04, tube: 0.0062 },   // one link: length, width, wire thickness
-  sway: { amount: 0.035, speed: 0.35 },          // how far and how fast the chains swing
-  opacity: 0.55,
+  points: 220,              // most points per chain (chain held in reserve off screen included)
+  // the neck, in the flower's own space (from lily.js: base ≈ (0.07, 0, 0.1), the bloom opens toward +z)
+  neck: { base: [0.07, 0.0, 0.1], dir: [0.15, -0.35, -0.92], length: 0.9, radius: 0.09 },
+  bloom: { centre: [-0.05, 0.25, 0.85], radius: 0.62 },
+  // heavy metal: strong gravity, lots of damping, barely any breeze; its ends follow slowly (follow, per second)
+  gravity: 5.0, damping: 0.955, iterations: 28, wind: 0.04, follow: 1.6,
+  spring: { k: 10, damp: 0.75 },  // the free end: stiffness (per s²), and damping (1 = no overshoot)
+  // the cursor's push: a soft nudge, not a shove. radius: how close it reaches (world units, at the chain's depth);
+  // soft: how much of the way out of it a link is moved each frame; max: the most a link moves per frame
+  cursor: { radius: 0.22, soft: 0.12, max: 0.008 },
+  link: { len: 0.12, width: 0.05, tube: 0.0075 },
+  sway: { angle: 0.06, speed: 1.1 },
+  opacity: 0.85,
 };
 
 // one link: a closed stadium-shaped loop of wire
@@ -33,79 +60,211 @@ class LinkPath extends THREE.Curve {
   }
 }
 
+// the rock of the rhythm: the flower and the chains share it
+export const chainSway = (t, rhythm) => Math.sin(t * CHAIN.sway.speed) * CHAIN.sway.angle * rhythm;
+
+const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
 export function createChains(lily, { reduce }) {
-  const { scene, cam } = lily;
-  const L = CHAIN.link, pitch = L.len - L.tube * 3.6;
+  const { scene, cam, flower } = lily;
+  const L = CHAIN.link, step = L.len - L.tube * 3.6; // spacing of the points: one link each
   const geo = new THREE.TubeGeometry(new LinkPath(L.len, L.width), 64, L.tube, 8, true);
-  // dark smoky glass with a faint lilac edge: catches a little light, never competes with the flower
+  // smoky lilac glass with a bright edge
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0x0c0a13, roughness: 0.22, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.16,
-    specularIntensity: 0.7, envMapIntensity: 0.9, transparent: true, opacity: CHAIN.opacity,
+    color: 0x1c1830, roughness: 0.2, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.14,
+    envMapIntensity: 1.0, transparent: true, opacity: CHAIN.opacity,
   });
   mat.onBeforeCompile = (sh) => {
+    // The chains are drawn in front of the flower, as the top layer. They hang at the flower's depth (so they
+    // keep their size and swing), but their depth is squeezed into the slice nearest the camera: they always win
+    // over the flower, and the links still sit in front of and behind one another, so they still interlock.
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      gl_Position.z = mix(gl_Position.z, -gl_Position.w, 0.9);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       float fres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.0);
-      gl_FragColor.rgb += vec3(0.78, 0.72, 1.0) * fres * 0.22;`);
+      gl_FragColor.rgb += vec3(0.82, 0.76, 1.0) * fres * 0.45;`);
   };
-  const MAX = 90;
-  const runs = CHAIN.runs.map((run, i) => {
-    const mesh = new THREE.InstancedMesh(geo, mat, MAX);
+  const NP = CHAIN.points;
+  const runs = CHAIN.runs.map((run) => {
+    const mesh = new THREE.InstancedMesh(geo, mat, NP);
     mesh.frustumCulled = false;
-    mesh.renderOrder = -1;
+    mesh.renderOrder = 5; // after the flower
     scene.add(mesh);
-    return { ...run, mesh, phase: i * 2.1 };
+    return { ...run, mesh, p: Array.from({ length: NP }, () => new THREE.Vector3()),
+      q: Array.from({ length: NP }, () => new THREE.Vector3()), active: 0, started: false };
   });
 
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), P = new THREE.Vector3();
-  const T = new THREE.Vector3(), N = new THREE.Vector3(), fwd = new THREE.Vector3(), down = new THREE.Vector3();
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), basis = new THREE.Matrix4(), twist = new THREE.Quaternion();
-  const one = new THREE.Vector3(1, 1, 1), X = new THREE.Vector3(1, 0, 0);
-  const pts = Array.from({ length: 121 }, () => new THREE.Vector3()), acc = new Float32Array(121);
-  // a point on screen (x, y in -1…1), CHAIN.depth in front of the camera
-  const onScreen = ([x, y], out) => {
-    out.set(x, y, 0.5).unproject(cam).sub(cam.position).normalize();
-    return out.multiplyScalar(CHAIN.depth / out.dot(fwd)).add(cam.position);
-  };
+  const NK = CHAIN.neck, BL = CHAIN.bloom;
+  const neckBase = new THREE.Vector3(...NK.base), axis = new THREE.Vector3(...NK.dir).normalize();
+  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+  const N0 = new THREE.Vector3(), N1 = new THREE.Vector3(), BC = new THREE.Vector3();
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), E = new THREE.Vector3();
+  const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), basis = new THREE.Matrix4(), twist = new THREE.Quaternion();
+  const ONE = new THREE.Vector3(1, 1, 1), X = new THREE.Vector3(1, 0, 0), T = new THREE.Vector3(), Nn = new THREE.Vector3(), M = new THREE.Vector3();
+  let scaleW = 1; // flower's world scale (it is 1, but keep collision sizes honest)
 
-  return function update(t, show) {
-    for (const r of runs) r.mesh.visible = show > 0.01;
-    if (show <= 0.01) return;
+  const onScreen = ([x, y], depth, out) => {
+    out.set(x, y, 0.5).unproject(cam).sub(cam.position).normalize();
+    return out.multiplyScalar(depth / out.dot(fwd)).add(cam.position);
+  };
+  // push a point out of the neck capsule and the bloom ball
+  function collide(p) {
+    tmp.subVectors(p, N0); tmp2.subVectors(N1, N0);
+    const h = Math.min(1, Math.max(0, tmp.dot(tmp2) / tmp2.lengthSq()));
+    tmp2.multiplyScalar(h).add(N0);                    // nearest point on the neck's axis
+    tmp.subVectors(p, tmp2);
+    const rN = NK.radius * scaleW + L.width * 0.5, d = tmp.length();
+    if (d < rN && d > 1e-6) p.copy(tmp2).addScaledVector(tmp, rN / d);
+    tmp.subVectors(p, BC);
+    const rB = BL.radius * scaleW, dB = tmp.length();
+    if (dB < rB && dB > 1e-6) p.copy(BC).addScaledVector(tmp, rB / dB);
+  }
+
+  // The chain moves in fixed steps of 1/120 s whatever the frame rate: steps of changing size give a hanging chain
+  // little kicks (its speed is worked out from the last step), which read as the chain bumping on its own.
+  const STEP = 1 / 120;
+  let last = 0, acc = 0;
+  const PT = new THREE.Vector3(), lastPT = new THREE.Vector3(), ET = new THREE.Vector3(), acc3 = new THREE.Vector3();
+  let pointerOn = false, stir = 0; // stir: 1 while the cursor moves, fading to 0 once it rests (a still cursor pushes nothing)
+  return function update(t, { show, bind, rhythm, pointer }) {
+    const on = show > 0.01;
+    for (const r of runs) r.mesh.visible = on;
+    if (!on) { last = t; acc = 0; return; }
     mat.opacity = CHAIN.opacity * show;
+    flower.updateMatrixWorld();
     cam.updateMatrixWorld();
     cam.getWorldDirection(fwd);
-    down.set(0, -1, 0).applyQuaternion(cam.quaternion);
+    scaleW = flower.matrixWorld.getMaxScaleOnAxis();
+    N0.copy(neckBase).applyMatrix4(flower.matrixWorld);
+    N1.copy(neckBase).addScaledVector(axis, NK.length).applyMatrix4(flower.matrixWorld);
+    BC.set(...BL.centre).applyMatrix4(flower.matrixWorld);
+    const depth = tmp.setFromMatrixPosition(flower.matrixWorld).sub(cam.position).dot(fwd);
+    const dt = Math.min(1 / 30, Math.max(1 / 240, t - last)); last = t;
+    acc = Math.min(acc + dt, 4 * STEP + STEP);
+    const sub = Math.min(4, Math.floor(acc / STEP)), h = STEP;
+    acc -= sub * STEP;
+    const e = smooth(bind);
+    pointerOn = !!pointer && !reduce;
+    if (pointerOn) {
+      onScreen([pointer.x, pointer.y], depth, PT);
+      const moved = PT.distanceTo(lastPT) > 1e-4;
+      lastPT.copy(PT);
+      stir = moved ? 1 : stir * Math.exp(-dt * 5);
+      if (stir < 0.01) pointerOn = false;
+    } else stir = 0;
+
     for (const r of runs) {
-      onScreen(r.a, A); onScreen(r.b, B);
-      const span = A.distanceTo(B);
-      const sw = reduce ? 0 : Math.sin(t * CHAIN.sway.speed + r.phase);
-      // the chain hangs from A to B: a curve whose middle drops (and swings a little) under its own weight
-      C.addVectors(A, B).multiplyScalar(0.5)
-        .addScaledVector(down, span * (r.sag + CHAIN.sway.amount * 0.4 * sw))
-        .addScaledVector(fwd, span * CHAIN.sway.amount * sw);
-      let len = 0;
-      for (let i = 0; i <= 120; i++) {
-        const u = i / 120, v = 1 - u;
-        pts[i].set(0, 0, 0).addScaledVector(A, v * v).addScaledVector(C, 2 * u * v).addScaledVector(B, u * u);
-        if (i) len += pts[i].distanceTo(pts[i - 1]);
-        acc[i] = len;
+      onScreen(r.a, depth, A); onScreen(r.b, depth, B);
+      // in 03 the ends rock with the flower
+      if (!reduce && rhythm > 0) { const s = chainSway(t, rhythm) * 0.6; A.y += s; B.x += s; }
+      // the far end: a mass on a damped spring, held at its corner (it moves when the window or the rhythm moves it)
+      ET.copy(B);
+      if (!r.E) { r.E = ET.clone(); r.V = new THREE.Vector3(); }
+      {
+        const k = CHAIN.spring.k, c = 2 * Math.sqrt(k) * CHAIN.spring.damp;
+        for (let s = 0; s < 4; s++) {
+          const hh = dt / 4;
+          acc3.subVectors(ET, r.E).multiplyScalar(k).addScaledVector(r.V, -c);
+          r.V.addScaledVector(acc3, hh);
+          r.E.addScaledVector(r.V, hh);
+        }
       }
-      // links along it, every other one turned a quarter so they interlock
-      const n = Math.min(MAX, Math.floor(len / pitch));
-      let j = 0;
-      for (let k = 0; k < n; k++) {
-        const d = (k + 0.5) * pitch;
-        while (j < 119 && acc[j + 1] < d) j++;
-        const f = (d - acc[j]) / Math.max(1e-6, acc[j + 1] - acc[j]);
-        P.lerpVectors(pts[j], pts[j + 1], f);
-        T.subVectors(pts[j + 1], pts[j]).normalize();
-        N.crossVectors(fwd, T).normalize();
-        basis.makeBasis(T, N, new THREE.Vector3().crossVectors(T, N));
-        q.setFromRotationMatrix(basis);
-        if (k % 2) q.multiply(twist.setFromAxisAngle(X, Math.PI / 2));
-        m.compose(P, q, one);
-        r.mesh.setMatrixAt(k, m);
+      E.copy(r.E);
+      // how much chain is out: the straight distance plus its slack, which grows in 02. It is paid out of (and
+      // reeled back into) the top-left corner slowly, so the middle sinks, and later lifts and strains, by weight
+      let slack;
+      if (r.dip) {
+        // the length of a hanging curve of span w and depth d (a parabola's exact arc length: right for deep U
+        // shapes on narrow phone screens too, not only shallow ones)
+        onScreen([0, 1 - 2 * (r.dip[0] + (r.dip[1] - r.dip[0]) * e)], depth, tmp2);
+        const w = A.distanceTo(E), d = Math.max(1e-4, (A.y + E.y) / 2 - tmp2.y), k = 4 * d / w;
+        slack = (0.5 * Math.sqrt(1 + k * k) + Math.asinh(k) / (2 * k));
+      } else slack = r.slack[0] + (r.slack[1] - r.slack[0]) * e;
+      const need = A.distanceTo(E) * slack;
+      const target = Math.min(NP - 2, need / step);
+      if (!r.started) { // first frame: lay it out already hanging, so it doesn't fall in from nowhere
+        // the depth of a hanging curve that is `slack` times longer than its span (a parabola's arc length)
+        const sag = A.distanceTo(E) * Math.sqrt(3 * (need / A.distanceTo(E) - 1) / 8);
+        r.active = target;
+        const k0 = NP - Math.ceil(r.active) - 1;
+        for (let i = 0; i < NP; i++) {
+          const u = Math.max(0, (i - k0) / (NP - 1 - k0));
+          r.p[i].lerpVectors(A, E, u); r.p[i].y -= Math.sin(Math.PI * u) * sag;
+          r.q[i].copy(r.p[i]);
+        }
+        r.started = true;
       }
-      r.mesh.count = n;
+      r.active += (target - r.active) * Math.min(1, dt * CHAIN.follow); // paid out / reeled in, slowly
+      const k0 = Math.max(0, NP - 1 - Math.ceil(r.active));  // points before k0 are still off screen, at A
+      const part = r.active - Math.floor(r.active);           // the link just coming out is part length
+
+      for (let s = 0; s < sub; s++) {
+        // move: inertia, gravity and a faint breeze
+        const wind = reduce ? 0 : Math.sin(t * 0.7 + r.at) * CHAIN.wind;
+        for (let i = k0 + 1; i < NP; i++) {
+          const p = r.p[i], q = r.q[i];
+          tmp.subVectors(p, q).multiplyScalar(CHAIN.damping);
+          q.copy(p);
+          p.add(tmp);
+          p.y -= CHAIN.gravity * h * h;
+          p.addScaledVector(fwd, wind * h * h * 0.3);
+          p.x += wind * h * h * 0.2;
+        }
+        for (let i = 0; i <= k0; i++) { r.p[i].copy(A); r.q[i].copy(A); }
+        // keep every link its length, hold the ends, keep clear of the flower
+        for (let it = 0; it < CHAIN.iterations; it++) {
+          for (let i = k0; i < NP - 1; i++) {
+            const a = r.p[i], b = r.p[i + 1];
+            const rest = i === k0 ? step * Math.max(0.05, part || 1) : step;
+            tmp.subVectors(b, a);
+            const d = tmp.length() || 1e-6, diff = (d - rest) / d;
+            if (i === k0) b.addScaledVector(tmp, -diff); // the point at the corner is held: only the next one moves
+            else { a.addScaledVector(tmp, diff * 0.5); b.addScaledVector(tmp, -diff * 0.5); }
+          }
+          r.p[k0].copy(A);
+          r.p[NP - 1].lerp(E, 0.5);
+          // tethers: no point may be farther from either end than the chain between them is long, so a long chain
+          // can't stretch under its own weight (the link-by-link pass alone lets a long chain sag like elastic)
+          if (it === CHAIN.iterations - 1 || it % 4 === 3) {
+            const last = r.p[NP - 1];
+            for (let i = k0 + 1; i < NP - 1; i++) {
+              const p = r.p[i];
+              const la = (i - k0 - 1 + Math.max(0.05, part || 1)) * step, lb = (NP - 1 - i) * step;
+              tmp.subVectors(p, A); let d = tmp.length();
+              if (d > la) p.copy(A).addScaledVector(tmp, la / d);
+              tmp.subVectors(p, last); d = tmp.length();
+              if (d > lb) p.copy(last).addScaledVector(tmp, lb / d);
+            }
+          }
+          for (let i = k0 + 1; i < NP - 1; i++) {
+            collide(r.p[i]);
+            if (pointerOn && it === 0) { // the cursor nudges links aside, gently, once a frame
+              tmp.subVectors(r.p[i], PT);
+              const d = tmp.length(), C = CHAIN.cursor;
+              if (d < C.radius && d > 1e-6) {
+                const t = 1 - d / C.radius; // stronger nearer the middle, fading to nothing at the edge
+                r.p[i].addScaledVector(tmp, stir * Math.min(C.max, (C.radius - d) * C.soft * t) / d);
+              }
+            }
+          }
+        }
+      }
+
+      // links between consecutive points, every other one turned a quarter so they interlock
+      let shown = 0;
+      for (let i = k0; i < NP - 1; i++) {
+        const a = r.p[i], b = r.p[i + 1];
+        if (i === k0 && part && part < 0.5) continue;
+        M.addVectors(a, b).multiplyScalar(0.5);
+        T.subVectors(b, a); if (T.lengthSq() < 1e-10) continue; T.normalize();
+        Nn.crossVectors(fwd, T); if (Nn.lengthSq() < 1e-8) Nn.set(0, 1, 0); Nn.normalize();
+        basis.makeBasis(T, Nn, tmp.crossVectors(T, Nn));
+        qq.setFromRotationMatrix(basis);
+        if (i % 2) qq.multiply(twist.setFromAxisAngle(X, Math.PI / 2));
+        m.compose(M, qq, ONE);
+        r.mesh.setMatrixAt(shown++, m);
+      }
+      r.mesh.count = shown;
       r.mesh.instanceMatrix.needsUpdate = true;
     }
   };

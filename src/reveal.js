@@ -46,6 +46,33 @@ export function scrubLine(el, { reduce, range } = {}) {
     .to(words, { opacity: 0, x: -36, filter: 'blur(12px)', stagger: 0.08, duration: 0.45, ease: 'power2.in' });
 }
 
+// One story chapter, after Noomo: its text stays still in the middle of the screen (it is sticky, see style.css)
+// while you scroll through the chapter. The line's words blur in one by one, then the sub line's, both hold, sharp,
+// for most of the chapter, then blur out just before the next chapter's text takes over. `start`: where in the
+// scroll it begins (default: the moment the chapter's text settles in place).
+export function scrubChapter(section, { reduce, start = 'top top' } = {}) {
+  const line = section.querySelector('.line'), sub = section.querySelector('.story-sub');
+  const st = { trigger: section, start, end: 'bottom bottom', scrub: reduce ? true : 0.9 };
+  if (reduce) {
+    gsap.timeline({ scrollTrigger: st }).fromTo([line, sub], { opacity: 0 }, { opacity: 1, duration: 1 })
+      .to({}, { duration: 2 }).to([line, sub], { opacity: 0, duration: 1 });
+    return;
+  }
+  const lw = splitWords(line), sw = sub ? splitWords(sub) : [];
+  // the veil: a soft dark glow behind the text that comes and goes with it, so the words keep their contrast
+  // where they cross the bright glass (style.css: .story>div::before)
+  const box = section.firstElementChild;
+  gsap.timeline({ scrollTrigger: st })
+    .fromTo(box, { '--veil': 0 }, { '--veil': 1, duration: 0.6, ease: 'power1.out' }, 0)
+    .fromTo(lw, HIDDEN, { ...SHOWN, stagger: 0.1, duration: 0.5, ease: 'power2.out' }, 0)
+    .fromTo(sw, HIDDEN, { ...SHOWN, stagger: 0.03, duration: 0.5, ease: 'power2.out' }, 0.4)
+    .to({}, { duration: 1.7 })  // hold, fully sharp, while the scene changes round it
+    .addLabel('out')
+    .to(box, { '--veil': 0, duration: 0.5, ease: 'power1.in' }, 'out+=0.1')
+    .to(lw, { opacity: 0, x: -36, filter: 'blur(12px)', stagger: 0.06, duration: 0.4, ease: 'power2.in' }, 'out')
+    .to(sw, { opacity: 0, x: -24, filter: 'blur(10px)', stagger: 0.02, duration: 0.4, ease: 'power2.in' }, 'out+=0.05');
+}
+
 // Played once when the element enters the viewport (section headings, quotes).
 export function playOnEnter(el, { reduce, start = 'top 85%', delay = 0 } = {}) {
   const words = splitWords(el);

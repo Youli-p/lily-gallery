@@ -89,6 +89,7 @@ function makeTile([title, kind, image], i) {
   const meta = document.createElement('div');
   meta.className = 'meta';
   const t = document.createElement('b'); t.textContent = title;
+  if (/[\u3400-\u9fff]/.test(title)) t.lang = 'zh'; // so screen readers read Chinese titles in Chinese
   const k = document.createElement('span'); k.textContent = kind;
   meta.append(t, k);
   card.append(art, meta);
