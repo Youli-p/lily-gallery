@@ -63,6 +63,9 @@ export function scrubLine(el, { reduce, range } = {}) {
 // scroll it begins (default: the moment the chapter's text settles in place).
 export function scrubChapter(section, { reduce, start = 'top top' } = {}) {
   const line = section.querySelector('.line'), sub = section.querySelector('.story-sub');
+  // Phones: pin the chapter's text to the screen. A "sticky" box is nudged up and down by a point or two on each
+  // frame of a finger scroll there (the text shivers); a fixed one stays put, and the fades below show only one at a time.
+  if (CALM) section.classList.add('held');
   const st = { trigger: section, start, end: 'bottom bottom', scrub: reduce ? true : 0.9 };
   if (reduce) {
     gsap.timeline({ scrollTrigger: st }).fromTo([line, sub], { opacity: 0 }, { opacity: 1, duration: 1 })

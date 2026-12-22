@@ -209,7 +209,8 @@ export function startSite(lily, { reduce }) {
   // Words blur in one by one (and blur out again on the story lines).
   // the seed's question arrives as the scene scrolls in, holds through the pinned scene, then leaves with it
   // each chapter's text holds still mid-screen while you scroll through it (the first starts as it rises in)
-  gsap.utils.toArray('.story').forEach((el, i) => scrubChapter(el, { reduce, start: i ? 'top top' : 'top 45%' }));
+  const phone = matchMedia('(hover: none), (max-width: 700px)').matches;
+  gsap.utils.toArray('.story').forEach((el, i) => scrubChapter(el, { reduce, start: i ? 'top top' : phone ? 'top 10%' : 'top 45%' }) /* pinned text on phones waits for the hero to leave */);
   gsap.utils.toArray('.head h2, .head p, .mw-head h2, .mw-sub, .about blockquote, .contact .big').forEach((el) => playOnEnter(el, { reduce }));
   startMotionWall({ reduce });
   gsap.utils.toArray('.card').forEach((el, i) => gsap.from(el, {

@@ -108,6 +108,7 @@ main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the sid
   align-items:center;width:min(100%,880px);margin:0 auto;
   padding:calc(60px + 22vh) 16px 60px} /* the text a little below the middle, the flower a little above it (scroll.js) */
 /* the veil behind each chapter's text (its strength follows the words in and out: reveal.js) */
+.story.held>div{position:fixed;left:0;right:0;top:0} /* phones: see scrubChapter in reveal.js */
 .story>div::before{content:"";position:absolute;left:50%;top:calc(50% + 11vh);width:min(118%,1040px);height:min(58vh,520px);translate:-50% -50%;
   background:radial-gradient(closest-side,rgba(7,7,12,.66),rgba(7,7,12,.42) 55%,rgba(7,7,12,0));opacity:var(--veil,0);pointer-events:none;z-index:-1}
 #story-rebirth>div::before,#story-seed>div::before{display:none} /* the seed's chapters are dark already */
