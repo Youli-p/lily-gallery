@@ -46,9 +46,8 @@ const GLOW = { core: 0xe9c9ff, heart: 0xffd2e4 };
 // the usual (lift), the colour of the line-drawn leaves, seed and sprout (line), and of the seam of light that
 // sweeps up the flower as it changes (seam). Frost, the first, is the flower as designed.
 const LOOKS = [
-  // petal: the background petals' tint in this look (Frost keeps them plain white)
   // light: the colour of the seed scene's light and background glow (lilac-blue, gold, wine, rose, pearl-aqua)
-  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, petal: 0xffffff, light: 0x9a8cff },
+  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, light: 0x9a8cff },
   { name: 'Noir',         // a black lily: smoked, nearly black glass, quiet from afar; up close a fine silver sheen
                             // along the edges, deep wine-red where the glass is thickest, and a dim red ember at the heart
     shell: { ...SHELL, color: 0x1a1317, roughness: 0.5, transmission: 0.1, thickness: 1.6, attenuationColor: 0x420812, attenuationDistance: 0.3,
@@ -57,7 +56,7 @@ const LOOKS = [
     core: { ...CORE, color: 0x120a0d, roughness: 0.5, metalness: 0.1, iridescence: 0.08, sheen: 0.55, sheenColor: 0x6a1828, sheenRoughness: 0.5,
       clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.2 },
     glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 },
-    line: 0xa39ca8, seam: 0xe8dfe6, petal: 0x847880, light: 0xa83a52 },
+    line: 0xa39ca8, seam: 0xe8dfe6, light: 0xa83a52 },
   { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
     shell: { ...SHELL, color: 0x958b8a, attenuationColor: 0xd9bb84, specularColor: 0xffd890, specularIntensity: 0.75, envMapIntensity: 0.36,
       iridescence: 0.45, iridescenceIOR: 1.5, iridescenceThicknessRange: [380, 560], sheen: 0.3, sheenColor: 0xe8bf72, sheenRoughness: 0.35 },
@@ -65,7 +64,7 @@ const LOOKS = [
     core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.45, envMapIntensity: 0.16,
       clearcoat: 0.25, iridescence: 0.4, iridescenceThicknessRange: [400, 600], sheen: 0.18, sheenColor: 0xffcf7a },
     glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.04 },
-    line: 0xeedcb4, seam: 0xffdf9a, petal: 0xffe6bd, light: 0xf0c070 },
+    line: 0xeedcb4, seam: 0xffdf9a, light: 0xf0c070 },
   { name: 'Opal',         // milky opal: an ethereal play of colour drifting between soft white, pearl, pastel blue
                             // and a subtle green, brighter toward the petal edges and shifting slowly (the opal wash)
     shell: { ...SHELL, color: 0xa9aeb6, roughness: 0.32, transmission: 0.5, attenuationColor: 0xe2f1f0, attenuationDistance: 2.2,
@@ -74,13 +73,13 @@ const LOOKS = [
     core: { ...CORE, color: 0x727a86, roughness: 0.38, iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [280, 520],
       sheen: 0.3, sheenColor: 0xe6f3f7 },
     glow: { core: 0xeaf4fb, heart: 0xf4fbf4 }, lift: { heart: 0.04 }, opal: { shell: 0.4, core: 0.28 },
-    line: 0xdcecee, seam: 0xf2fbff, petal: 0xeef5f4, light: 0xa8e0f0 },
+    line: 0xdcecee, seam: 0xf2fbff, light: 0xa8e0f0 },
   { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
     shell: { ...SHELL, color: 0xb88a9c, roughness: 0.55, thickness: 1.4, attenuationColor: 0xe6a2b9, attenuationDistance: 1.1, envMapIntensity: 0.42,
       iridescence: 0.15, sheen: 0.4, sheenColor: 0xf0c0d2, clearcoat: 0.5, clearcoatRoughness: 0.3 }, // dimmer, so each petal reads
     core: { ...CORE, color: 0x6e4254, envMapIntensity: 0.2, clearcoat: 0.3, iridescence: 0.2, sheen: 0.22, sheenColor: 0xf0b8cc }, // dim inner petals, as Gilding's
     glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { heart: 0.06 },
-    line: 0xffbfd6, seam: 0xffc9dc, petal: 0xffc4d8, light: 0xff8fbf },
+    line: 0xffbfd6, seam: 0xffc9dc, light: 0xff8fbf },
 ];
 const SWEEP = { duration: 1.6, band: 0.09, glow: 2.2 }; // seconds; seam width (world units) and brightness
 // Glow when fully open and when fully closed; it blends between them as the flower closes, so the page ends on a
@@ -91,6 +90,7 @@ const GLOW_BUD = { shell: 0.12, core: 0.06, heart: 0.3, bloom: 0.18 };
 // Background petals still use the older hand-tuned glass below.
 // Background petals, after Veldara: few, medium-sized, along the left and right edges of the screen.
 const PETALS = {
+  inset: 0.13, // computers: how much closer to the middle they all sit (share of half the screen's width)
   desktop: 8, phone: 5, late: 2,  // how many; `late` ones fade in after the hero
   depth: [6.5, 9],                // distance from the camera
   band: 0.16,                     // how far in from the edge they may sit (fraction of half the screen width)
@@ -384,7 +384,6 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   let sets = [], lookIndex = 0, sweep = null;
   api.lineColor = { value: new THREE.Color(LOOKS[0].line) }; // the leaves, seed and sprout share it
   api.lightColor = { value: new THREE.Color(LOOKS[0].light) }; // the seed scene's light (seed.js, scroll.js)
-  const petalTint = new THREE.Color(LOOKS[0].petal);          // the background petals follow the look too
   api.looks = LOOKS.map((l) => l.name);
   api.render = () => composer.render();
 
@@ -461,31 +460,26 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
       makePetalGeometry({ width: 0.36, ruffle: 0.015, recurve: 0.35, twist: 0.4, seed: 3.1 }),
       makePetalGeometry({ width: 0.34, ruffle: 0.01, recurve: 0.7, twist: -0.15, seed: 4.4 }),
     ];
-    // A petal's skin: translucent, brighter at the edges, fine veins fanning from the base to the tip.
-    const skin = (() => {
-      const c = document.createElement('canvas'); c.width = 128; c.height = 256;
-      const g = c.getContext('2d');
-      const img = g.createImageData(128, 256);
-      for (let y = 0; y < 256; y++) for (let x = 0; x < 128; x++) {
-        const a = Math.abs(x / 63.5 - 1), t = 1 - y / 255;        // across 0 (middle) … 1 (edge); along base 0 … tip 1
-        const v = 0.16 + 0.55 * a ** 5 + 0.12 * (1 - t) ** 2;      // edges and base glow most
-        const o = (y * 128 + x) * 4;
-        img.data[o] = img.data[o + 1] = img.data[o + 2] = 255; img.data[o + 3] = Math.min(255, v * 255);
-      }
-      g.putImageData(img, 0, 0);
-      g.lineCap = 'round';
-      for (let k = -7; k <= 7; k++) {                              // veins
-        g.strokeStyle = `rgba(255,255,255,${k === 0 ? 0.35 : 0.12})`;
-        g.lineWidth = k === 0 ? 1.6 : 0.9;
-        g.beginPath(); g.moveTo(64, 256);
-        g.quadraticCurveTo(64 + k * 5, 150, 64 + k * 8.5, 10);
-        g.stroke();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    })();
-    const tint = [0xffffff, 0xf2f2f2, 0xe6e6e6]; // neutral white, no colour cast
+    // A petal's skin, after the seed: nearly clear, with no outline and no shine: a faint film, a little lighter where
+    // it turns away from you, and a faint grain of veins fanning from base to tip. In the look's line colour, like the seed.
+    const skin = () => new THREE.ShaderMaterial({
+      uniforms: { uColor: api.lineColor, uOpacity: { value: 0 } },
+      side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; varying vec3 vN, vV;
+        void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec2 vUv; varying vec3 vN, vV;
+        void main() {
+          float a = abs(vUv.x * 2.0 - 1.0), t = vUv.y;                     // across 0 (middle) … 1 (edge); base 0 … tip 1
+          float fw = max(fwidth(a), 1e-4);
+          float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
+          float wave = vUv.x * 9.0 + sin(t * 7.0 + vUv.x * 5.0) * 0.18;    // the grain: slightly wandering veins
+          float vein = pow(0.5 + 0.5 * cos(wave * 6.2832), 10.0) * (1.0 - smoothstep(0.25, 0.7, fwidth(wave)));
+          float mid = 1.0 - smoothstep(0.5, 1.8, a / fw);
+          float body = 0.03 + 0.05 * pow(a, 3.0);                          // a faint film, a little denser at the edges
+          float light = min(rim, 0.6) * 0.34 + vein * (0.05 + 0.12 * rim + 0.05 * a) + mid * 0.1 * (1.0 - t) + body;
+          gl_FragColor = vec4(uColor * light * uOpacity, 1.0);
+        }`,
+    });
     // After Veldara: a handful of medium petals, all near the edges of the screen (some partly cut off by it),
     // never in the middle where the flower and the text are, and none so small or far that they read as specks.
     // They travel with the camera, so the layout holds while it swings round the flower. A couple more fade in once
@@ -499,12 +493,9 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
       const hy = halfH(d), hx = hy * cam.aspect;
       // alternate left and right edges, spread down the height; x is 0 at the very edge, 1 at the band's inner side
       const side = i % 2 ? 1 : -1;
-      const x = side * hx * (1 + PETALS.overhang - rand() * (PETALS.band + PETALS.overhang));
+      const x = side * hx * (1 + PETALS.overhang - (mobile ? 0 : PETALS.inset) - rand() * (PETALS.band + PETALS.overhang));
       const y = ((Math.floor(i / 2) + 0.15 + rand() * 0.7) / Math.ceil((n + PETALS.late) / 2) - 0.5) * 2 * hy;
-      const mat = new THREE.MeshBasicMaterial({
-        map: skin, color: tint[i % tint.length], transparent: true, side: THREE.DoubleSide,
-        opacity: 0.32 + rand() * 0.18, depthWrite: false, blending: THREE.AdditiveBlending,
-      });
+      const mat = skin(), opacity = 0.5 + rand() * 0.2; // quiet: part of the background, never bright
       const m = new THREE.Mesh(kinds[i % kinds.length], mat);
       m.position.set(x, y, -d);
       m.rotation.set(rand() * 6.3, rand() * 6.3, rand() * 6.3);
@@ -512,7 +503,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
       m.scale.set(size * (0.85 + rand() * 0.3), size, size);
       m.renderOrder = -1;
       m.userData = {
-        hy, d, y0: y, x0: x, late, tint: mat.color.clone(), opacity: mat.opacity, apart: 1, // apart: 1 shown, 0 dissolved (it overlapped another)
+        hy, d, y0: y, x0: x, late, opacity, apart: 1, // apart: 1 shown, 0 dissolved (it overlapped another)
         parallax: hy * 2 * PETALS.parallax,                         // how far it moves over the whole page's scroll
         vy: -(0.02 + rand() * 0.04),                                 // drifting slowly down, like falling petals
         spin: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(0.2),
@@ -541,6 +532,10 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     }
   };
 
+  // Scrolling is a breeze: it carries the petals along with it, leans them into it, and parts them a little to the
+  // sides; nearer petals feel it more. When the scroll stops, they swing back past their rest and settle (a soft spring).
+  const BREEZE = { carry: 0.45, lean: 0.55, part: 0.07, stiff: 16, damp: 4.2, max: 1.6 };
+  const wind = { v: 0, vel: 0, y: null };
   let last = 0, lastScroll = 0, flutter = 0;
   // pastHero: 0 on the opening screen → 1 once scrolled a screen down (brings in the second set of petals)
   // show: 1 = petals shown, 0 = all faded out (the seed part has none)
@@ -553,13 +548,23 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     // scrolling stirs the air: petals tumble a little faster for a moment, then settle
     flutter = flutter * Math.exp(-dt * 2) + Math.abs(scrollProgress - lastScroll) * 300;
     lastScroll = scrollProgress;
+    // the breeze follows the scroll speed (screens a second, + when scrolling down); a jump in the page is ignored
+    const sy = scrollY / innerHeight, moved = wind.y === null ? 0 : sy - wind.y; wind.y = sy;
+    const gust = dt > 0 && Math.abs(moved) < 0.8 ? Math.max(-BREEZE.max, Math.min(BREEZE.max, moved / dt)) : 0;
+    wind.vel += ((gust - wind.v) * BREEZE.stiff - wind.vel * BREEZE.damp) * dt;
+    wind.v += wind.vel * dt;
     for (const m of petals.children) {
       const u = m.userData;
       if (!reduce) {
         const k = 1 + Math.min(4, flutter);
-        u.y0 += u.vy * dt;                                           // the slow fall
-        m.position.x = u.x0 + Math.sin(t * 0.25 + u.phase) * u.hy * 0.04;   // and a gentle sway, staying at its edge
+        const near = 1.3 - 0.6 * (u.d - PETALS.depth[0]) / Math.max(0.01, PETALS.depth[1] - PETALS.depth[0]), w = wind.v * near;
+        u.lean ??= 0;
+        u.y0 += (u.vy + w * u.hy * BREEZE.carry) * dt;                                           // the slow fall
+        m.position.x = u.x0 + Math.sin(t * 0.25 + u.phase) * u.hy * 0.04 + Math.sign(u.x0) * Math.abs(w) * u.hy * BREEZE.part;   // and a gentle sway, staying at its edge
         m.rotation.x += u.spin.x * dt * k; m.rotation.y += u.spin.y * dt * k; m.rotation.z += u.spin.z * dt * k;
+        // the lean is added on top of the slow tumble, and taken off again as the breeze drops
+        const lean = w * BREEZE.lean * Math.sign(u.x0), d = lean - u.lean; u.lean = lean;
+        m.rotation.z += d; m.rotation.x += d * 0.6;
       }
       // scrolling carries them up the screen; off the top, they come back in from below
       const H = u.hy * 2.4, y = u.y0 + scrollProgress * u.parallax + H / 2;
@@ -568,9 +573,8 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     settleOverlaps(reduce ? 1 : dt, pastHero);
     for (const m of petals.children) {
       const u = m.userData, a = u.apart * u.apart * (3 - 2 * u.apart); // eased, so it dissolves softly
-      m.material.opacity = u.opacity * show * a * (u.late ? pastHero : 1);
-      m.material.color.copy(u.tint).multiply(petalTint);
-      m.visible = m.material.opacity > 0.002;
+      const shown = m.material.uniforms.uOpacity.value = u.opacity * show * a * (u.late ? pastHero : 1);
+      m.visible = shown > 0.002;
     }
   };
   api.petals = petals;
@@ -699,7 +703,6 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
       seam.seamAmount.value = SWEEP.glow * Math.sin(Math.PI * Math.min(1, t * 1.15));
       api.lineColor.value.lerpColors(sweep.fromLine, sweep.toLine, Math.min(1, e / 0.4));
       api.lightColor.value.lerpColors(sweep.fromLight, sweep.toLight, e);
-      petalTint.lerpColors(sweep.fromPetal, sweep.toPetal, e);
       glow(sets[sweep.from]);
       bloom = mix('bloom', LOOKS[sweep.from]) * (1 - e) + bloom * e;
       if (t >= 1) endSweep();
@@ -722,7 +725,6 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     seam.seamAmount.value = 0;
     api.lineColor.value.set(LOOKS[lookIndex].line);
     api.lightColor.value.set(LOOKS[lookIndex].light);
-    petalTint.set(LOOKS[lookIndex].petal);
     sweep = null;
   }
   api.reimagine = () => {
@@ -737,8 +739,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     sweep = { from, start: performance.now(), ms: reduce ? 1 : SWEEP.duration * 1000,
       y0: flowerBox.min.y - 0.15, y1: flowerBox.max.y + 0.15,
       fromLine: new THREE.Color(LOOKS[from].line), toLine: new THREE.Color(LOOKS[lookIndex].line),
-      fromLight: api.lightColor.value.clone(), toLight: new THREE.Color(LOOKS[lookIndex].light),
-      fromPetal: new THREE.Color(LOOKS[from].petal), toPetal: new THREE.Color(LOOKS[lookIndex].petal) };
+      fromLight: api.lightColor.value.clone(), toLight: new THREE.Color(LOOKS[lookIndex].light) };
     wear(sets[from], false);
     wear(sets[lookIndex], true);
     for (const p of parts) p.twin.visible = true;

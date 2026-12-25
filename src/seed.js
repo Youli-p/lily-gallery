@@ -177,7 +177,8 @@ export function createSeed(lily) {
     col.seed.value.copy(col.mood.value).lerp(line, T.seed);
   }
 
-  function update(t, { x, y, show, grow, light = 0, mood = [21, 20, 42] }) {
+  // leave: 0–1, the seed giving way to the bud that grows from it: it swells a touch and its lines fade, the light stays, softer
+  function update(t, { x, y, show, grow, light = 0, leave = 0, mood = [21, 20, 42] }) {
     root.visible = show > 0.001;
     if (!root.visible) return;
     setColours(mood);
@@ -192,16 +193,17 @@ export function createSeed(lily) {
 
     // the seed drops in a touch and swells into place, then breathes
     const fit = Math.min(1, Math.max(0.6, cam.aspect * 1.2)); // smaller on narrow (phone) screens
-    const s = SEED.size * fit * (0.4 + 0.6 * smooth(0, 1, show)) * (1 + Math.sin(t * 1.6) * 0.03 * (1 - grow));
+    const s = SEED.size * fit * (0.4 + 0.6 * smooth(0, 1, show)) * (1 + Math.sin(t * 1.6) * 0.03 * (1 - grow)) * (1 + leave * 0.15);
     seed.scale.set(s * 0.85, s, s * 0.85);
     seed.position.y = (1 - show) * 0.06;
     seed.rotation.set(0.12, t * 0.25, -0.18);
-    seedGlow.value = SEED.line.strength * show * (1 + 0.15 * grow);
+    seedGlow.value = SEED.line.strength * show * (1 + 0.15 * grow) * (1 - leave);
+    seed.visible = leave < 0.999;
     // the light sits round the seed (in the seed's own place, but not its turning or breathing)
     lights.position.copy(seed.position);
     lights.scale.setScalar(fit);
     glow.uTime.value = t;
-    glow.uAmount.value = light * show;
+    glow.uAmount.value = light * show * (1 - leave * 0.5);
     motes.material.uniforms.uScale.value = lily.renderer.getPixelRatio() * SEED.depth; // size in pixels at the seed's depth
     lights.visible = light * show > 0.001;
 

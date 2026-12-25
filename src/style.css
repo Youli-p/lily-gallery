@@ -91,12 +91,12 @@ main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the sid
 .doors a{display:inline-flex;align-items:center;gap:.4em}
 .ic{flex:none;width:1.3em;height:1.3em;overflow:visible;fill:none;stroke:var(--pink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .ic *{transition:transform .6s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .6s}
-.ic .pl,.ic .pr,.ic .pc{transform-origin:12px 17.5px}.ic .pl{transform:rotate(2deg)}.ic .pr{transform:rotate(-2deg)}
-.ic .pc{fill:var(--bg)} /* the front petal hides the lines behind it */
+.ic .petal-l,.ic .petal-r,.ic .petal-c{transform-origin:12px 17.5px}.ic .petal-l{transform:rotate(2deg)}.ic .petal-r{transform:rotate(-2deg)}
+.ic .petal-c{fill:var(--bg)} /* the front petal hides the lines behind it */
 .ic .sd{transform-origin:12px 18.75px;transform:translateY(-6px) scale(1.7);vector-effect:non-scaling-stroke}a:is(:hover,:focus-visible,:active) .ic .sd{transform:none}
 .ic .st{stroke-dasharray:12;stroke-dashoffset:12}.ic .lf{transform-origin:12px 10px;transform:scale(0)}
-a:is(:hover,:focus-visible,:active) .ic .pl{transform:rotate(-20deg)}a:is(:hover,:focus-visible,:active) .ic .pr{transform:rotate(20deg)}
-a:is(:hover,:focus-visible,:active) .ic .pc{transform:scale(1.08)}
+a:is(:hover,:focus-visible,:active) .ic .petal-l{transform:rotate(-20deg)}a:is(:hover,:focus-visible,:active) .ic .petal-r{transform:rotate(20deg)}
+a:is(:hover,:focus-visible,:active) .ic .petal-c{transform:scale(1.08)}
 a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:focus-visible,:active) .ic .lf{transform:none}
 .doors a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s}
 .doors a:hover::after{transform:scaleX(1)}
@@ -394,18 +394,36 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 .pr.r .rule{--from:100%;margin-left:-22%;background:linear-gradient(90deg,transparent,rgba(238,237,246,.28) 40%,rgba(238,237,246,.12))}
 .pr.l .rule{--from:0%;margin-right:-22%;background:linear-gradient(90deg,rgba(238,237,246,.12),rgba(238,237,246,.28) 60%,transparent)}
 .pr.drawn .rule{transform:scaleX(1)}
-.pr p{margin:0;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--ink-2);text-shadow:var(--halo)}
+.pr p{margin:0;text-wrap:pretty;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--ink-2);text-shadow:var(--halo)}
 .pr.l h3,.pr.l p{text-align:right}
 .pr.l p{padding-left:12%}
 .pr.r p{padding-right:4%}
 @media (max-width:899px){
- .grow{gap:52vh;padding:40vh 22px 50vh}
- .pr{width:min(86%,460px)}
- .pr.l p{padding-left:0}
- /* on phones the thoughts cross the seed and its beam: the same soft veil as the story's text */
- .pr{position:relative;isolation:isolate}
- .pr::before{content:"";position:absolute;inset:-18% -14%;z-index:-1;pointer-events:none;
-   background:radial-gradient(closest-side,rgba(7,7,12,.8),rgba(7,7,12,.6) 60%,rgba(7,7,12,0))}
+ /* phones: there is no room either side, so the seed stays where it is and the thoughts take turns just below it,
+    in the same place as the chapters' text; pinned to the screen like them (scroll.js: the thoughts) */
+ .grow{display:block;height:340vh;padding:0;pointer-events:none}
+ .pr{position:fixed;left:0;right:0;top:0;width:auto;height:100vh;box-sizing:border-box;padding:46vh 24px 0;text-align:center;opacity:0}
+ .pr h3{text-wrap:balance}
+ .pr p{max-width:32ch;margin:0 auto;text-wrap:balance}
+ .pr.l h3,.pr.l p{text-align:center}
+ .pr.l p,.pr.r p{padding:0}
+ .pr.l .rule,.pr.r .rule{--from:50%;width:min(56%,240px);margin:18px auto 20px;background:linear-gradient(90deg,transparent,rgba(238,237,246,.34),transparent)}
 }
+@media (max-width:899px) and (max-height:500px){.pr{padding-top:24vh}}
 @media (prefers-reduced-motion:reduce){.pr .rule{transition:none}}
+
+/* The story's last words, before Digital Art: a quiet line above the seed, its answer large below it, both held still
+   while the seed grows into the flower and the garden draws itself round it. It overlaps the empty end of the thoughts, so it begins as the last one leaves. */
+.light{position:relative;height:545vh;margin-top:-60vh;text-align:center;pointer-events:none}
+.light>div{position:sticky;top:0;height:100vh}
+.light.held>div{position:fixed;left:0;right:0;top:0} /* phones: see scrubChapter in reveal.js */
+.light p,.light h2{position:absolute;left:0;right:0;margin:0 auto;padding:0 20px;font-family:var(--sans);font-weight:500;letter-spacing:var(--tr-display);text-shadow:var(--halo);text-wrap:balance}
+.lt-lead{bottom:72vh;max-width:16em;font-size:var(--t-head);line-height:var(--lh-head);color:var(--ink-2)}
+.lt-big{top:74vh;font-size:var(--t-hero);line-height:1}
+.lt-big i{font-family:var(--serif);font-weight:400;font-style:italic;color:var(--pink);letter-spacing:var(--tr-accent);font-size:1.16em}
+@media (max-width:899px){
+ .light{height:470vh;margin-top:-100vh}
+ .lt-lead{bottom:81vh;font-size:var(--t-lead);line-height:var(--lh-lead)}
+ .lt-big{top:50vh}.lt-big i{display:block}
+}
 

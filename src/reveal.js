@@ -97,6 +97,23 @@ export function scrubChapter(section, { reduce, start = 'top top' } = {}) {
     .to(sw, { ...gone(-24, 10), stagger: 0.02, duration: 0.4, ease: 'power2.in' }, 'out+=0.05');
 }
 
+// The story's last words: the quiet line first, then, a little further on, the big answer; both hold, then leave together.
+export function scrubFinale(section, { reduce } = {}) {
+  const lead = section.querySelector('.lt-lead'), big = section.querySelector('.lt-big');
+  if (CALM) section.classList.add('held');
+  const tl = gsap.timeline({ scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: CALM || reduce ? true : 0.9 } });
+  if (CALM || reduce) {
+    tl.fromTo(lead, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0).fromTo(big, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.2)
+      .to([lead, big], { opacity: 0, duration: 0.5 }, 5.85);
+    return;
+  }
+  const a = splitWords(lead), b = splitWords(big);
+  tl.fromTo(a, HIDDEN, { ...SHOWN, stagger: 0.08, duration: 0.45, ease: 'power2.out' }, 0)
+    .fromTo(b, HIDDEN, { ...SHOWN, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, 2.2)
+    .to(a, { ...gone(-24, 10), stagger: 0.03, duration: 0.35, ease: 'power2.in' }, 5.75)
+    .to(b, { ...gone(-36, 12), stagger: 0.05, duration: 0.4, ease: 'power2.in' }, 5.75);
+}
+
 // Played once when the element enters the viewport (section headings, quotes).
 export function playOnEnter(el, { reduce, start = 'top 85%', delay = 0 } = {}) {
   const words = splitWords(el);
