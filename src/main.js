@@ -10,13 +10,6 @@ const mobile = innerWidth < 700;
 fillArtWall('artGrid', ART);
 fillGrid('sideGrid', SIDE, 3);
 
-// the scroll cue goes once people start scrolling, and comes back if they return to the very top
-const cue = document.querySelector('.cue');
-if (cue) {
-  const sync = () => cue.classList.toggle('gone', scrollY > 24);
-  addEventListener('scroll', sync, { passive: true }); sync();
-}
-
 // the logo: glide back to the top of the page (scroll.js does the glide; without it, a plain jump)
 document.querySelector('nav .mark')?.addEventListener('click', (e) => {
   e.preventDefault();
@@ -26,12 +19,17 @@ document.querySelector('nav .mark')?.addEventListener('click', (e) => {
 });
 
 const lily = createLilyScene(document.getElementById('c'), { debug, reduce, mobile });
-startIntro(lily, { reduce, skip: debug });
+// arriving at a section (from a project page, say): no opening, straight there
+const arriving = !debug && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+startIntro(lily, { reduce, skip: debug || arriving });
 
 if (debug) {
   import('./debug.js').then(({ startDebug }) => startDebug(lily));
 } else {
-  import('./scroll.js').then(({ startSite }) => startSite(lily, { reduce, mobile }));
+  import('./scroll.js').then(({ startSite }) => {
+    startSite(lily, { reduce, mobile });
+    if (arriving) arriving.scrollIntoView({ behavior: 'instant' });
+  });
   import('./cursor.js').then(({ startCursor }) => startCursor({ reduce }));
   import('./viewer.js').then(({ startViewer }) => startViewer(ART, { reduce }));
   import('./sound.js').then(({ startSound }) => startSound());

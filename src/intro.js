@@ -1,13 +1,13 @@
 // The opening, after qart.gallery: on a dark, grainy screen a thin line draws the logo (the V, then the stem and
-// its bowl, then the leaf, like a sprout), it fills in cream and the leaf gives one small sway, while three
-// captions pass beneath it: "Every idea / begins as / a seed." A hairline under them fills as the flower loads, so
+// its bowl, then the leaf, like a sprout), it fills in cream and the leaf gives one small sway, while two
+// captions pass beneath it: "Day ends. / Something opens." A hairline under them fills as the flower loads, so
 // the opening is also the loading screen. Then the mark glides into its place in the menu bar and the dark lifts
 // away like a curtain, uncovering the hero.
-//   Once a visit it plays in full (~3 s); after that (a reload, the logo) a short version: the mark, then the glide.
+//   Once a visit it plays in full (~5 s, so the captions can be read); after that (a reload, the logo) a short version: the mark, then the glide.
 //   A click, key, scroll or touch skips ahead. With reduce motion: the mark, then a plain fade.
 import gsap from 'gsap';
 
-const T = { draw: [0.15, 1.9], fill: 1.75, words: [0.45, 1.3, 2.15], hold: 3.4, glide: 1.05, lift: 1.1 };
+const T = { draw: [0.15, 1.9], fill: 1.75, words: [0.5, 2.1], hold: 4.4, glide: 1.05, lift: 1.1 };
 
 export function startIntro(lily, { reduce, skip }) {
   const root = document.documentElement, el = document.getElementById('intro');
@@ -59,7 +59,7 @@ export function startIntro(lily, { reduce, skip }) {
     gsap.set(mark, { opacity: 0, scale: 0.94 });
     tl.to(mark, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 0.05).to({}, { duration: 0 }, 0.6);
   }
-  const pace = matchMedia('(hover: none), (max-width: 700px)').matches ? 1.7 : 1; // phones: a quicker opening
+  const pace = matchMedia('(hover: none), (max-width: 700px)').matches ? 1.15 : 1; // phones: a little quicker, still time to read
   tl.timeScale(pace).play();
   const played = new Promise((r) => tl.eventCallback('onComplete', r));
 

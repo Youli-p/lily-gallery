@@ -6,11 +6,11 @@
 //   while pressing       it squeezes
 // Only on devices with a real mouse; touch screens keep their normal behaviour.
 
-const SIZE = 28;  // bubble diameter (px)
-const LENS = 7;   // how far in from the rim the glass bends the background (the middle stays clear)
-const BEND = 14;  // how strongly it bends
+const SIZE = 40;  // bubble diameter (px)
+const LENS = 10;  // how far in from the rim the glass bends the background (the middle stays clear)
+const BEND = 20;  // how strongly it bends
 
-const ARROW = '<svg class="c-arrow" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M2.5 9.5 L9.5 2.5 M4.5 2.5 H9.5 V7.5"/></svg>';
+const ARROW = '<svg class="c-arrow" viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M2.5 9.5 L9.5 2.5 M4.5 2.5 H9.5 V7.5"/></svg>';
 
 // Displacement map for the glass: near the rim, each pixel samples from further in, like a thick lens.
 // Encoded for feDisplacementMap: red = x offset, green = y offset (128 = none).
