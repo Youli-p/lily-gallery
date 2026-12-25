@@ -67,7 +67,9 @@ export function fillArtWall(id, list) {
   el.replaceChildren(...tiles);
 }
 
+// Side Projects: [title, kind, cover image, page]. A project with no page yet leaves the last two out.
 export const SIDE = [
+  ['Never Flush Wipes', 'Multiplayer arcade game', '/side/never-flush-wipes/cover.webp', '/side/never-flush-wipes/'],
   ['Fragments', 'Collage journal web app'],
   ['Answer-book Bottle', 'Rednote mini-tool'],
   ['哥斯拉说', 'Essay column'],
@@ -79,10 +81,12 @@ export function artGradient(i) {
   return { a, b, x: 20 + ((i * 37) % 60), y: 20 + ((i * 53) % 50), angle: 140 + i * 25 };
 }
 
-function makeTile([title, kind, image], i) {
+function makeTile([title, kind, image, page], i) {
   const card = document.createElement('a');
   card.className = 'card';
-  card.href = '#';
+  card.href = page || '#';
+  // so the browser's Back button returns to Side Projects, not to the top of the page
+  if (page) card.addEventListener('click', () => history.replaceState(null, '', '#side'));
   const art = document.createElement('div');
   art.className = 'art';
   art.style.background = image ? `center / cover no-repeat url("${image}")` : artBackground(i);
