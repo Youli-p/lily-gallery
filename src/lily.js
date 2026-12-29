@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeStamens } from './stamens.js';
 
 // Lily scene: starfield and the frosted pearl-glass lily, lit from inside.
 // `state.bloom` is driven from outside (scroll): 0 = closed bud, 1 = fully open. The page starts open and closes as you scroll.
@@ -43,11 +44,11 @@ const GLOW = { core: 0xe9c9ff, heart: 0xffd2e4 };
 
 // "Reimagine": the flower can be remade in other materials (the button bottom right steps through them). Each look
 // is the outer petals and pistil (shell), the inner petals (core), the light inside (glow), extra glow on top of
-// the usual (lift), the colour of the line-drawn leaves, seed and sprout (line), and of the seam of light that
+// the usual (lift), its filaments and style (thread) and anthers (pollen), the colour of the line-drawn leaves, seed and sprout (line), and of the seam of light that
 // sweeps up the flower as it changes (seam). Frost, the first, is the flower as designed.
 const LOOKS = [
   // light: the colour of the seed scene's light and background glow (lilac-blue, gold, wine, rose, pearl-aqua)
-  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, line: 0xd4ccff, seam: 0xf0dcff, light: 0x9a8cff },
+  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, thread: 0xa89dc4, pollen: 0x5e3a62, line: 0xd4ccff, seam: 0xf0dcff, light: 0x9a8cff },
   { name: 'Noir',         // a black lily: smoked, nearly black glass, quiet from afar; up close a fine silver sheen
                             // along the edges, deep wine-red where the glass is thickest, and a dim red ember at the heart
     shell: { ...SHELL, color: 0x1a1317, roughness: 0.5, transmission: 0.1, thickness: 1.6, attenuationColor: 0x420812, attenuationDistance: 0.3,
@@ -55,7 +56,7 @@ const LOOKS = [
       clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.28 },
     core: { ...CORE, color: 0x120a0d, roughness: 0.5, metalness: 0.1, iridescence: 0.08, sheen: 0.55, sheenColor: 0x6a1828, sheenRoughness: 0.5,
       clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.2 },
-    glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 },
+    glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 }, thread: 0x5a4c55, pollen: 0x3a0f18,
     line: 0xa39ca8, seam: 0xe8dfe6, light: 0xa83a52 },
   { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
     shell: { ...SHELL, color: 0x958b8a, attenuationColor: 0xd9bb84, specularColor: 0xffd890, specularIntensity: 0.75, envMapIntensity: 0.36,
@@ -63,7 +64,7 @@ const LOOKS = [
     // the inner petals kept dim (less reflection, sheen and coat), so each petal and its folds read clearly
     core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.45, envMapIntensity: 0.16,
       clearcoat: 0.25, iridescence: 0.4, iridescenceThicknessRange: [400, 600], sheen: 0.18, sheenColor: 0xffcf7a },
-    glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.04 },
+    glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.04 }, thread: 0xb8a68c, pollen: 0x74511f,
     line: 0xeedcb4, seam: 0xffdf9a, light: 0xf0c070 },
   { name: 'Opal',         // milky opal: an ethereal play of colour drifting between soft white, pearl, pastel blue
                             // and a subtle green, brighter toward the petal edges and shifting slowly (the opal wash)
@@ -72,13 +73,13 @@ const LOOKS = [
       clearcoat: 1, clearcoatRoughness: 0.12 },
     core: { ...CORE, color: 0x727a86, roughness: 0.38, iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [280, 520],
       sheen: 0.3, sheenColor: 0xe6f3f7 },
-    glow: { core: 0xeaf4fb, heart: 0xf4fbf4 }, lift: { heart: 0.04 }, opal: { shell: 0.4, core: 0.28 },
+    glow: { core: 0xeaf4fb, heart: 0xf4fbf4 }, lift: { heart: 0.04 }, opal: { shell: 0.4, core: 0.28 }, thread: 0xb4c2c6, pollen: 0x8fb8ae,
     line: 0xdcecee, seam: 0xf2fbff, light: 0xa8e0f0 },
   { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
     shell: { ...SHELL, color: 0xb88a9c, roughness: 0.55, thickness: 1.4, attenuationColor: 0xe6a2b9, attenuationDistance: 1.1, envMapIntensity: 0.42,
       iridescence: 0.15, sheen: 0.4, sheenColor: 0xf0c0d2, clearcoat: 0.5, clearcoatRoughness: 0.3 }, // dimmer, so each petal reads
     core: { ...CORE, color: 0x6e4254, envMapIntensity: 0.2, clearcoat: 0.3, iridescence: 0.2, sheen: 0.22, sheenColor: 0xf0b8cc }, // dim inner petals, as Gilding's
-    glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { heart: 0.06 },
+    glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { heart: 0.06 }, thread: 0xc79aab, pollen: 0x74304a,
     line: 0xffbfd6, seam: 0xffc9dc, light: 0xff8fbf },
 ];
 const SWEEP = { duration: 1.6, band: 0.09, glow: 2.2 }; // seconds; seam width (world units) and brightness
@@ -367,7 +368,18 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   };
   // one set of the three flower materials per look
   const makeSet = (L) => {
-    const heart = flowerMat(shell(L, L.glow.heart), true, L.opal?.shell ?? 0);
+    // the heart: satin threads and velvety anthers, solid rather than glass, so they stay crisp however fine they are
+    const heart = flowerMat(new THREE.MeshPhysicalMaterial({ color: L.thread, roughness: 0.42, sheen: 0.35, sheenRoughness: 0.4,
+      sheenColor: new THREE.Color(L.glow.heart), clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.45, side: THREE.DoubleSide,
+      emissive: new THREE.Color(L.glow.heart), emissiveIntensity: 0 }), false);
+    const base = heart.onBeforeCompile, pollen = { value: new THREE.Color(L.pollen) };
+    heart.onBeforeCompile = (shader) => {
+      base(shader);
+      shader.uniforms.pollenColor = pollen;
+      shader.vertexShader = shader.vertexShader.replace('void main() {', 'attribute float pollen; varying float vPollen;\nvoid main() { vPollen = pollen;');
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform vec3 pollenColor; varying float vPollen;\nvoid main() {')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, pollenColor, clamp(vPollen, 0.0, 1.0));');
+    };
     return { look: L, shell: flowerMat(shell(L), true, L.opal?.shell ?? 0), core: flowerMat(core(L.glow.core, L), false, L.opal?.core ?? 0), heart };
   };
 
@@ -388,7 +400,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   api.render = () => composer.render();
 
 
-  const PART_NAME = /^(glass_petal_\d+|silver_petal_\d+|inner_cup|stamens|base)/;
+  const PART_NAME = /^(threads|glass_petal_\d+|silver_petal_\d+|inner_cup|stamens|base)/;
   const partName = (o) => { for (let x = o; x; x = x.parent) { const m = x.name.match(PART_NAME); if (m) return m[1]; } return o.name; };
 
   api.ready = loadModel(MODEL_URL).then((gltf) => {
@@ -402,18 +414,23 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     model.position.copy(center).multiplyScalar(-k);
     model.add(root);
 
-    // the pistil and stamens are the same material as the outer petals (their own copy, so the heart can glow on
-    // its own as the bud closes)
+    // (the heart has a material of its own, so it can glow on its own as the bud closes)
     sets = LOOKS.map(makeSet);
     Object.assign(mats, sets[0]);
     const meshes = [];
     root.traverse((m) => { if (m.isMesh) meshes.push(m); });
+    // the fine stamens and style (stamens.js) take the place of the model's own, which stay hidden (the stem still
+    // follows where they are)
+    const threads = new THREE.Mesh(makeStamens());
+    threads.name = 'threads';
+    root.add(threads); meshes.push(threads);
     for (const m of meshes) {
       const name = partName(m);
       const group = name.startsWith('glass') ? 'glass' : 'silver';
-      const role = group === 'glass' ? 'shell' : name === 'stamens' ? 'heart' : 'core';
+      const role = group === 'glass' ? 'shell' : name === 'threads' ? 'heart' : 'core';
       m.material = mats[role];
-      m.renderOrder = group === 'glass' || name === 'stamens' ? 2 : 0;
+      m.renderOrder = group === 'glass' ? 2 : 0;
+      if (name === 'stamens') m.visible = false;
       // its copy for the Reimagine sweep: same shape (sharing the opening/closing), hidden until a change
       const twin = new THREE.Mesh(m.geometry, m.material);
       twin.morphTargetInfluences = m.morphTargetInfluences;
@@ -436,12 +453,12 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
     };
     parts.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     // the order petals unfold in: outer petals, inner petals, then cup, stamens (the base moves with the first)
-    const rank = (n) => (n.startsWith('glass') ? 0 : n.startsWith('silver') ? 1 : n === 'inner_cup' ? 2 : n === 'stamens' ? 3 : -1);
+    const rank = (n) => (n.startsWith('glass') ? 0 : n.startsWith('silver') ? 1 : n === 'inner_cup' ? 2 : n === 'threads' ? 3 : -1);
     const names = [...new Set(parts.map((p) => p.name))].filter((n) => rank(n) >= 0)
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, undefined, { numeric: true }));
     const span = 1 - UNFOLD.window;
     for (const p of parts) {
-      const i = names.indexOf(p.name);
+      const i = names.indexOf(p.name === 'stamens' ? 'threads' : p.name);
       p.start = i < 0 ? 0 : (i / Math.max(1, names.length - 1)) * span;
     }
     stem = makeStem();

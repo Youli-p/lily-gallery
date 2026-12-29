@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// The garden: at "I grow the garden", once the flower has opened in the middle, a field of lilies draws itself round it
+// The garden: at the closing line, once the flower has opened in the middle, a field of lilies draws itself round it
 // in fine, quiet lines. It is the footer's lily field (same picture, so nothing extra to download but a small map of the
 // order its lines are drawn in: tools/make_garden_order.mjs). It covers the bottom of the screen, behind the flower.
 const GARDEN = {

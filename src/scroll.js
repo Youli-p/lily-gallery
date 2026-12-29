@@ -22,12 +22,12 @@ const WIDE = {
   // the bud turns to stand straight up, and blooms again (like Noomo's bird flying straight at you)
   rise:    { bloom: 1, orbit: 1.57, camR: 5.6, camY: 1.4, tilt: 0.9, sx: 0, sy: -0.12 },  // tipped a little toward you, so you see into the bloom
 };
-// The last words: under "An idea is only a seed" the seed grows back into the flower, which stands upright on its stem and
-// turns round it as you scroll (after Veldara) through "I grow the garden".
+// The last words: after the thoughts the seed grows back into the flower, which stands upright on its stem and
+// turns round it as you scroll (after Veldara) through the closing line.
 //   sy: where it grows (the seed's own spot)   rise: how far it lifts as it grows, to clear the text below
 //   centre: how far the seed has come down by then, toward the middle, between the thoughts
 const REGROWN = {
-  wide:   { orbit: 1.57, camR: 6.4, camY: 2.2, sy: 0.05, rise: 0.12, centre: 0.24 },
+  wide:   { orbit: 1.57, camR: 6.4, camY: 2.2, sy: 0.05, rise: 0.19, centre: 0.24 },
   narrow: { orbit: 1.57, camR: 10.4, camY: 3, sy: -0.15, rise: 0.1, centre: 0 }, // phones: it stays put, above the thoughts
   turns: 1.6, // how many times it turns, from the bud to Digital Art
   // its stem in the flower's own space (measured on the model: a point on it, and the way up), stood upright on screen,
@@ -190,7 +190,7 @@ export function startSite(lily, { reduce }) {
   gsap.timeline({ scrollTrigger: { trigger: '#story-rebirth', start: 'top 45%', end: 'center 45%', scrub } })
     .fromTo(morph, { dust: 0 }, { dust: 1, duration: 0.75, ease: 'power1.out', immediateRender: false }, 0.1)
     .fromTo(morph, { seed: 0 }, { seed: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, 0.5);
-  // the seed brightens from 05 ("Every ending holds a beginning") through the closing thought
+  // the seed brightens from the moment it lands through the closing thought
   gsap.fromTo(morph, { grow: 0 }, { grow: 1, ease: 'none', immediateRender: false,
     scrollTrigger: { trigger: '#story-rebirth', start: 'center 45%', endTrigger: '#story-seed', end: 'top -70%', scrub } });
   // once the seed has landed, light falls on it from above and motes drift up round it, strongest as the
@@ -221,19 +221,19 @@ export function startSite(lily, { reduce }) {
     for (const part of el.querySelectorAll('h3, p')) scrubLine(part, { reduce, range: { trigger: el, start: 'top 88%', end: 'bottom 8%', hold: 1.6 } });
     ScrollTrigger.create({ trigger: el, start: 'top 75%', end: 'bottom 5%', toggleClass: 'drawn' });
   });
-  // the last words. The seed is still there for "An idea is only a seed"; then it grows back into the flower, after Noomo's
+  // the last words. The seed grows back into the flower, after Noomo's
   // feather becoming the phoenix, but quieter: the seed fades as a bud grows inside it, at the same spot, and opens as it
-  // rises, for "I grow the garden". (Times here match scrubFinale's in reveal.js: 6.4 in all.)
+  // rises, for "Welcome to a little world of my own". (Times here match scrubFinale's in reveal.js: 5.7 in all.)
   scrubFinale(document.querySelector('#story-light'), { reduce });
   gsap.fromTo(morph, { pose: 0 }, { pose: 1, ease: 'power1.inOut', immediateRender: false, // the camera takes its place, unseen
     scrollTrigger: { trigger: '#story-light', start: 'top 90%', end: 'top top', scrub } });
   gsap.timeline({ scrollTrigger: { trigger: '#story-light', start: 'top top', end: 'bottom bottom', scrub } })
-    .fromTo(morph, { size2: 0 }, { size2: 1, duration: 1.7, ease: 'power2.inOut', immediateRender: false }, 1)
-    .fromTo(morph, { leave: 0 }, { leave: 1, duration: 0.9, ease: 'power1.inOut', immediateRender: false }, 1)
-    .fromTo(morph, { open: 0 }, { open: 1, duration: 1.5, ease: 'power1.inOut', immediateRender: false }, 1.45)
+    .fromTo(morph, { size2: 0 }, { size2: 1, duration: 1.7, ease: 'power2.inOut', immediateRender: false }, 0.3)
+    .fromTo(morph, { leave: 0 }, { leave: 1, duration: 0.9, ease: 'power1.inOut', immediateRender: false }, 0.3)
+    .fromTo(morph, { open: 0 }, { open: 1, duration: 1.5, ease: 'power1.inOut', immediateRender: false }, 0.75)
     // and then the rest of the garden draws itself round it, line by line
-    .fromTo(morph, { garden: 0 }, { garden: 1, duration: 2.7, ease: 'power1.inOut', immediateRender: false }, 2.5)
-    .to({}, { duration: 0.01 }, 6.39);
+    .fromTo(morph, { garden: 0 }, { garden: 1, duration: 2.7, ease: 'power1.inOut', immediateRender: false }, 1.8)
+    .to({}, { duration: 0.01 }, 5.69);
   ScrollTrigger.create({ trigger: '#story-seed', start: 'top bottom', onEnter: garden.load });
   if (!reduce) gsap.fromTo(morph, { spin: 0 }, { spin: REGROWN.turns, ease: 'none', immediateRender: false,
     scrollTrigger: { trigger: '#story-light', start: 'top -60%', endTrigger: '#art', end: 'top 30%', scrub } });
@@ -264,7 +264,7 @@ export function startSite(lily, { reduce }) {
   // the seed's question arrives as the scene scrolls in, holds through the pinned scene, then leaves with it
   // each chapter's text holds still mid-screen while you scroll through it (the first starts as it rises in)
   const phone = matchMedia('(hover: none), (max-width: 700px)').matches;
-  gsap.utils.toArray('.story').forEach((el, i) => scrubChapter(el, { reduce, start: i ? 'top top' : phone ? 'top 10%' : 'top 45%' }) /* pinned text on phones waits for the hero to leave */);
+  gsap.utils.toArray('.story:not(.quiet)').forEach((el, i) => scrubChapter(el, { reduce, start: i ? 'top top' : phone ? 'top 10%' : 'top 45%' }) /* pinned text on phones waits for the hero to leave */);
   gsap.utils.toArray('.head h2, .head p, .mw-head h2, .mw-sub, .about blockquote, .contact .big').forEach((el) => playOnEnter(el, { reduce }));
   startMotionWall({ reduce });
   gsap.utils.toArray('.card').forEach((el, i) => gsap.from(el, {
