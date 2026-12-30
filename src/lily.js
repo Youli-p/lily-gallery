@@ -48,7 +48,7 @@ const GLOW = { core: 0xe9c9ff, heart: 0xffd2e4 };
 // sweeps up the flower as it changes (seam). Frost, the first, is the flower as designed.
 const LOOKS = [
   // light: the colour of the seed scene's light and background glow (lilac-blue, gold, wine, rose, pearl-aqua)
-  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, thread: 0xa89dc4, pollen: 0x5e3a62, line: 0xd4ccff, seam: 0xf0dcff, light: 0x9a8cff },
+  { name: 'Frost', shell: SHELL, core: CORE, glow: GLOW, thread: 0xa89dc4, pollen: 0x5e3a62, line: 0xd4ccff, seam: 0xf0dcff, light: 0x9a8cff, drift: [0xb79cff, 0x9fd0ff], film: true },
   { name: 'Noir',         // a black lily: smoked, nearly black glass, quiet from afar; up close a fine silver sheen
                             // along the edges, deep wine-red where the glass is thickest, and a dim red ember at the heart
     shell: { ...SHELL, color: 0x1a1317, roughness: 0.5, transmission: 0.1, thickness: 1.6, attenuationColor: 0x420812, attenuationDistance: 0.3,
@@ -57,7 +57,7 @@ const LOOKS = [
     core: { ...CORE, color: 0x120a0d, roughness: 0.5, metalness: 0.1, iridescence: 0.08, sheen: 0.55, sheenColor: 0x6a1828, sheenRoughness: 0.5,
       clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.2 },
     glow: { core: 0x6e1626, heart: 0xa8303f }, lift: { heart: 0.04 }, thread: 0x5a4c55, pollen: 0x3a0f18,
-    line: 0xa39ca8, seam: 0xe8dfe6, light: 0xa83a52 },
+    line: 0xa39ca8, seam: 0xe8dfe6, light: 0xa83a52, drift: [0xd0405c, 0xb9bfe0] },
   { name: 'Gilding',      // the frosted glass, with a hint of gold: warm highlights and a golden shimmer at the edges
     shell: { ...SHELL, color: 0x958b8a, attenuationColor: 0xd9bb84, specularColor: 0xffd890, specularIntensity: 0.75, envMapIntensity: 0.36,
       iridescence: 0.45, iridescenceIOR: 1.5, iridescenceThicknessRange: [380, 560], sheen: 0.3, sheenColor: 0xe8bf72, sheenRoughness: 0.35 },
@@ -65,7 +65,7 @@ const LOOKS = [
     core: { ...CORE, color: 0x544a5a, metalness: 0.25, specularColor: 0xffd27a, specularIntensity: 0.45, envMapIntensity: 0.16,
       clearcoat: 0.25, iridescence: 0.4, iridescenceThicknessRange: [400, 600], sheen: 0.18, sheenColor: 0xffcf7a },
     glow: { core: 0xffe3b8, heart: 0xffd68a }, lift: { heart: 0.04 }, thread: 0xb8a68c, pollen: 0x74511f,
-    line: 0xeedcb4, seam: 0xffdf9a, light: 0xf0c070 },
+    line: 0xeedcb4, seam: 0xffdf9a, light: 0xf0c070, drift: [0xffb950, 0xffe6d0] },
   { name: 'Opal',         // milky opal: an ethereal play of colour drifting between soft white, pearl, pastel blue
                             // and a subtle green, brighter toward the petal edges and shifting slowly (the opal wash)
     shell: { ...SHELL, color: 0xa9aeb6, roughness: 0.32, transmission: 0.5, attenuationColor: 0xe2f1f0, attenuationDistance: 2.2,
@@ -74,14 +74,19 @@ const LOOKS = [
     core: { ...CORE, color: 0x727a86, roughness: 0.38, iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [280, 520],
       sheen: 0.3, sheenColor: 0xe6f3f7 },
     glow: { core: 0xeaf4fb, heart: 0xf4fbf4 }, lift: { heart: 0.04 }, opal: { shell: 0.4, core: 0.28 }, thread: 0xb4c2c6, pollen: 0x8fb8ae,
-    line: 0xdcecee, seam: 0xf2fbff, light: 0xa8e0f0 },
+    line: 0xdcecee, seam: 0xf2fbff, light: 0xa8e0f0, drift: [0x9cc8ff, 0xa8f0d0], film: true },
   { name: 'Rose Quartz',  // milky pink stone with a satin finish, glowing softly
     shell: { ...SHELL, color: 0xb88a9c, roughness: 0.55, thickness: 1.4, attenuationColor: 0xe6a2b9, attenuationDistance: 1.1, envMapIntensity: 0.42,
       iridescence: 0.15, sheen: 0.4, sheenColor: 0xf0c0d2, clearcoat: 0.5, clearcoatRoughness: 0.3 }, // dimmer, so each petal reads
     core: { ...CORE, color: 0x6e4254, envMapIntensity: 0.2, clearcoat: 0.3, iridescence: 0.2, sheen: 0.22, sheenColor: 0xf0b8cc }, // dim inner petals, as Gilding's
     glow: { core: 0xff9fc4, heart: 0xffb3cd }, lift: { heart: 0.06 }, thread: 0xc79aab, pollen: 0x74304a,
-    line: 0xffbfd6, seam: 0xffc9dc, light: 0xff8fbf },
+    line: 0xffbfd6, seam: 0xffc9dc, light: 0xff8fbf, drift: [0xff8fb8, 0xffc4a8] },
 ];
+// The light drift: the flower stands still while the light round it slowly moves, so highlights slide over the petals and
+// their colour breathes between the look's own two tints (`drift` in LOOKS). It only sways back and forth, never circles
+// through other colours. seconds: one sway; turn: how far the reflections swing (radians); key/back/fill: how much of the
+// tint each light takes; film: how far the shimmer's colours shift (Frost and Opal). Set `on` to false for still light.
+const DRIFT = { on: true, seconds: 36, turn: 1.1, key: 0.5, back: 0.75, fill: 0.85, film: 0.16 };
 const SWEEP = { duration: 1.6, band: 0.09, glow: 2.2 }; // seconds; seam width (world units) and brightness
 // Glow when fully open and when fully closed; it blends between them as the flower closes, so the page ends on a
 // glowing bud. shell/core/heart: how strongly each part glows; bloom: how far the light spills into the dark.
@@ -255,6 +260,28 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   const key = new THREE.DirectionalLight(0xfff2fa, 1.05); key.position.set(2, 5, 4); scene.add(key);
   const back = new THREE.DirectionalLight(0xa9b6ff, 1.6); back.position.set(-3, 2, -4); scene.add(back);
   const fill = new THREE.DirectionalLight(0xffc9e6, 0.3); fill.position.set(-4, -1, 3); scene.add(fill);
+  // the drift (see DRIFT): called every frame with the time and the look being worn
+  const lit = [key, back, fill].map((l) => ({ l, color: l.color.clone(), power: l.intensity, at: l.position.clone() }));
+  const tints = LOOKS[0].drift.map((c) => new THREE.Color(c)), tint = new THREE.Color(), goal = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
+  let driftT = 0;
+  const driftLight = (t, look, set) => {
+    if (!DRIFT.on || reduce) return;
+    const dt = Math.min(0.1, Math.max(0, t - driftT)); driftT = t;
+    tints.forEach((c, i) => c.lerp(goal.set(look.drift[i]), 1 - Math.exp(-dt * 2.5))); // a new look's tints ease in
+    const w = (Math.PI * 2 / DRIFT.seconds) * t, sway = Math.sin(w), slow = Math.sin(w * 0.62 + 1.1) - Math.sin(1.1); // two paces, so it never quite repeats
+    scene.environmentRotation.set(0.25 * slow, DRIFT.turn * sway, 0);
+    lit.forEach(({ l, color, power, at }, i) => {
+      const part = [DRIFT.key, DRIFT.back, DRIFT.fill][i];
+      tint.lerpColors(tints[0], tints[1], 0.5 + 0.5 * Math.sin(w + i * 2.1)); // each light is at its own point between the two
+      l.color.lerpColors(color, tint, part);
+      l.intensity = power * (i === 2 ? 1.8 + 0.8 * sway : 1);
+      l.position.copy(at).applyAxisAngle(UP, (i === 1 ? -0.5 : 0.5) * sway);
+    });
+    if (set && look.film) for (const m of [set.shell, set.core]) { // (only looks marked `film`: in the others it strays into green)
+      m.userData.film ??= m.iridescenceThicknessRange.slice();
+      const k = 1 + DRIFT.film * sway; m.iridescenceThicknessRange = m.userData.film.map((v) => v * k);
+    }
+  };
 
   // Soft bloom: only the brightest parts (the inner glow) bleed light into the dark around them.
   // the effects render into an off-screen image, which skips the canvas's own antialiasing: it gets its own
@@ -722,6 +749,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   const unfurl = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10)); // slow start, slow finish
   api.update = (t = 0) => {
     opalTime.value = t;
+    driftLight(t, LOOKS[lookIndex], mats.shell && mats);
     flower.updateMatrixWorld();
     dissolve.uFlowerInv.value.copy(flower.matrixWorld).invert();
     leafGlow.value = LEAVES.line.strength * (1 - Math.min(1, dissolve.uDissolve.value * 1.3));

@@ -264,15 +264,6 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 #dbg input[type=range]{width:100%}
 .debug main,.debug footer,.debug nav{display:none}
 .debug canvas#c{pointer-events:auto}
-
-/* the hint to scroll (cue.js) */
-.cue{position:fixed;left:50%;bottom:14px;z-index:5;width:1px;height:52px;pointer-events:none;opacity:0;transition:opacity .9s ease;background:linear-gradient(rgba(238,237,246,.1),rgba(238,237,246,.8))}
-.cue.on{opacity:1}
-.cue svg{position:absolute;left:-7px;top:0;width:15px;height:22px;fill:var(--pink);filter:drop-shadow(0 0 5px rgba(7,7,12,.9));animation:cue 3.2s cubic-bezier(.45,.05,.5,1) infinite}
-@keyframes cue{0%{opacity:0;transform:translate(0,-8px) rotate(-24deg)}22%{opacity:.95}45%{transform:translate(4px,12px) rotate(20deg)}72%{opacity:.95;transform:translate(-3px,27px) rotate(-16deg)}100%{opacity:0;transform:translate(0,40px) rotate(6deg)}}
-@media(max-width:899px){.cue{bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px))}} /* above the two floating buttons */
-@media(prefers-reduced-motion:reduce){.cue svg{top:18px}}
-
 /* custom cursor (cursor.js): small liquid-glass bubble + centre dot; only on devices with a real mouse.
    The root sits exactly on the pointer; everything inside is centred on that point.
    State classes are prefixed is- so they never pick up page styles such as the gallery's .card. */

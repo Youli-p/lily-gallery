@@ -31,7 +31,6 @@ if (debug) {
     const site = startSite(lily, { reduce, mobile });
     if (arriving) site.land(arriving);
   });
-  import('./cue.js').then(({ startCue }) => startCue());
   import('./cursor.js').then(({ startCursor }) => startCursor({ reduce }));
   import('./viewer.js').then(({ startViewer }) => startViewer(ART, { reduce }));
   import('./sound.js').then(({ startSound }) => startSound());
