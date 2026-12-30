@@ -44,6 +44,8 @@
 
 .pj-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
 .pj-pair figure{margin:0}
+.pj-intro{max-width:60ch;margin-top:18px!important;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub)}
+.pj-roles.pj-skills{margin-top:clamp(44px,8vh,80px)}
 .pj-pair img,.pj-photos img{display:block;width:100%;height:100%;object-fit:cover;border:1px solid var(--line);border-radius:6px}
 .pj-pair img{height:auto;aspect-ratio:16/9}
 .pj-pair figcaption{margin-top:12px;font-size:var(--t-small);line-height:var(--lh-ui);letter-spacing:var(--tr-ui);color:var(--soft)}
@@ -53,6 +55,24 @@
 .pj-roles p{margin-top:8px;color:var(--ink-2);max-width:52ch}
 .pj-tools{margin-top:clamp(36px,6vh,60px)!important;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-2)}
 .pj-tools span{color:var(--soft);margin-right:14px;font-size:var(--t-small)}
+
+/* three short columns; named pictures; the six takes of one scene, with the one that was used picked out */
+.pj-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pj-note{max-width:60ch;margin-top:clamp(36px,6vh,60px)!important;padding-top:20px;border-top:1px solid var(--line);color:var(--sub)}
+.pj-cast{gap:clamp(28px,5vh,48px) clamp(12px,2vw,22px);margin-top:clamp(30px,5vh,52px)}
+.pj-wide{display:block;width:100%;height:auto;margin-top:clamp(36px,6vh,64px);aspect-ratio:21/9;object-fit:cover;object-position:50% 80%;border:1px solid var(--line);border-radius:6px}
+.pj-after{margin-top:clamp(36px,6vh,64px)}
+.pj-places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px);margin-top:clamp(12px,2vw,22px)}
+.pj-places figure{margin:0}
+.pj-places img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);border-radius:6px}
+.pj-places figcaption{margin-top:12px}
+.pj-cast figcaption,.pj-places figcaption{font-size:var(--t-body);line-height:var(--lh-body);letter-spacing:0;color:var(--sub)}
+.pj-cast b,.pj-places b{display:block;font-weight:600;line-height:var(--lh-ui);color:var(--ink)}
+.pj-takes{list-style:none;margin:clamp(36px,6vh,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+.pj-takes img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);border-radius:6px;filter:saturate(.7) brightness(.72)}
+.pj-takes span{display:block;margin-top:8px;font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--soft)}
+.pj-takes .is-final img{border-color:var(--pink);filter:none}
+.pj-takes .is-final span{color:var(--pink)}
 
 /* the timeline: each bar sits on the thirteen weeks */
 .pj-time{list-style:none;margin:clamp(30px,5vh,52px) 0 0;padding:0}
@@ -91,8 +111,9 @@ li.rise .bar::before{transform:scaleX(0)}li.rise.in .bar::before{transform:none}
 
 @media(max-width:800px){
   .pj-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pj-cols,.pj-two,.pj-pair,.pj-roles{grid-template-columns:minmax(0,1fr)}
+  .pj-cols,.pj-two,.pj-pair,.pj-roles,.pj-places{grid-template-columns:minmax(0,1fr)}
   .pj-nums{grid-template-columns:minmax(0,1fr)}
+  .pj-takes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pj-time li{grid-template-columns:minmax(0,1fr);gap:12px}
   .pj-photos img:nth-child(n){grid-column:1/-1}
 }

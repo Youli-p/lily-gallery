@@ -160,11 +160,25 @@ a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:foc
 .art{aspect-ratio:4/5;position:relative;overflow:hidden}
 .art::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at var(--x,50%) var(--y,40%),rgba(255,255,255,.35),transparent 70%);mix-blend-mode:overlay;transition:opacity .5s;opacity:.6}
 .card:hover .art::after{opacity:1}
+.art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .meta{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;font-size:var(--t-small);line-height:var(--lh-ui);letter-spacing:var(--tr-ui)}
 .meta b{font-weight:600}.meta span{color:var(--soft)}
 .wide .art{aspect-ratio:16/10}
 .grid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.grid.wide{grid-template-columns:minmax(0,1fr)}}
+/* what comes next: titles beside closed buds, drawn in the garden's fine lines */
+.growing{margin-top:clamp(40px,7vh,72px)}
+.growing h3{margin:0;font-weight:400;font-style:italic;font-size:var(--t-head);line-height:var(--lh-head);color:var(--pink)}
+.growing ul{list-style:none;margin:clamp(14px,2.4vh,24px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+.growing li{display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line)}
+.growing li>div{padding-bottom:18px}
+.growing svg{flex:none;width:64px;height:96px;fill:none;stroke:var(--acc);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.growing b{display:block;font-weight:600;line-height:var(--lh-ui)}
+.growing span{display:block;margin-top:4px;font-size:var(--t-small);line-height:var(--lh-ui);letter-spacing:var(--tr-ui);color:var(--soft)}
+.growing.to-draw path{stroke-dasharray:1 1.1;stroke-dashoffset:1.05;transition:stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1)}
+.growing.to-draw li:nth-child(2) path{transition-delay:.25s}
+.growing.drawn path{stroke-dashoffset:0}
+@media(max-width:560px){.growing ul{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:var(--t-small);line-height:var(--lh-ui);letter-spacing:var(--tr-ui);color:var(--soft);margin-top:18px}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,70px);align-items:start}
 @media(max-width:800px){.about{grid-template-columns:minmax(0,1fr)}}

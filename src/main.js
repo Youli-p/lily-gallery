@@ -1,6 +1,6 @@
 import './style.css';
 import { createLilyScene } from './lily.js';
-import { fillGrid, fillArtWall, ART, SIDE } from './tiles.js';
+import { fillGrid, fillGrowing, fillArtWall, ART, SIDE, GROWING } from './tiles.js';
 import { startIntro } from './intro.js';
 
 const debug = new URLSearchParams(location.search).has('debug');
@@ -9,6 +9,7 @@ const mobile = innerWidth < 700;
 
 fillArtWall('artGrid', ART);
 fillGrid('sideGrid', SIDE, 3);
+fillGrowing('growing', GROWING);
 
 // the logo: glide back to the top of the page (scroll.js does the glide; without it, a plain jump)
 document.querySelector('nav .mark')?.addEventListener('click', (e) => {

@@ -75,13 +75,44 @@ export function fillArtWall(id, list) {
   el.replaceChildren(...tiles);
 }
 
-// Side Projects: [title, kind, cover image, page]. A project with no page yet leaves the last two out.
+// Side Projects: [title, kind, cover image, page, cover video]. The video is short, silent and loops while the card is
+// on screen; the image is its first frame, shown until it plays. A project with no page yet leaves the last three out.
 export const SIDE = [
-  ['Never Flush Wipes', 'Multiplayer arcade game', '/side/never-flush-wipes/cover.webp', '/side/never-flush-wipes/'],
+  ['Never Flush Wipes', 'Multiplayer arcade game', '/side/never-flush-wipes/card.webp', '/side/never-flush-wipes/', '/side/never-flush-wipes/cover.mp4'],
+  ['The Land of No Man', 'AI animation', '/side/land-of-no-man/cover.webp', '/side/land-of-no-man/', '/side/land-of-no-man/cover.mp4'],
+];
+
+// "Still growing", under Side Projects: [title, kind]. When one is finished, move its line up into SIDE and give it a
+// cover and a page. With none left, the row disappears.
+export const GROWING = [
   ['Fragments', 'Collage journal web app'],
   ['Answer-book Bottle', 'Rednote mini-tool'],
-  ['哥斯拉说', 'Essay column'],
+  // ['哥斯拉说', 'Essay column'],
 ];
+
+// closed lily buds in the garden's fine lines: the second is a little further along, its petals starting to part
+const BUDS = [
+  '<path d="M31 95C30 78 34 64 35 50"/><path d="M31 80C22 76 15 66 13 54C23 58 30 67 31 80Z"/><path d="M35 50C27 43 26 27 38 8C46 27 45 43 35 50Z"/><path d="M35 50C34 37 35 23 38 8"/>',
+  '<path d="M34 95C36 80 30 66 30 52"/><path d="M34 76C43 72 50 62 52 50C42 54 35 63 34 76Z"/><path d="M30 52C20 44 16 28 20 8C28 18 32 30 30 52Z"/><path d="M30 52C40 45 45 29 43 10C34 19 29 32 30 52Z"/><path d="M24 16C27 10 30 6 32 3C35 7 38 11 39 15"/>',
+];
+
+export function fillGrowing(id, list) {
+  const el = document.getElementById(id);
+  el.hidden = !list.length;
+  el.querySelector('ul').replaceChildren(...list.map(([title, kind], i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<svg viewBox="0 0 64 96" aria-hidden="true">${BUDS[i % BUDS.length].replaceAll('<path', '<path pathLength="1"')}</svg><div><b></b><span></span></div>`;
+    li.querySelector('b').textContent = title;
+    li.querySelector('span').textContent = kind;
+    return li;
+  }));
+  // the lines draw themselves once, as the row comes into view
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.classList.add('to-draw');
+  new IntersectionObserver(([e], seen) => {
+    if (e.isIntersecting) { el.classList.add('drawn'); seen.disconnect(); }
+  }, { rootMargin: '0px 0px -12% 0px' }).observe(el);
+}
 
 // The placeholder colours for artwork number i (shared with the hero frames).
 export function artGradient(i) {
@@ -89,7 +120,12 @@ export function artGradient(i) {
   return { a, b, x: 20 + ((i * 37) % 60), y: 20 + ((i * 53) % 50), angle: 140 + i * 25 };
 }
 
-function makeTile([title, kind, image, page], i) {
+// moving covers load as their card comes near, and play only while it is on screen (stills for reduced motion)
+const covers = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new IntersectionObserver((list) => {
+  for (const { target: v, isIntersecting } of list) if (isIntersecting) v.play().catch(() => {}); else v.pause();
+}, { rootMargin: '120px 0px' });
+
+function makeTile([title, kind, image, page, video], i) {
   const card = document.createElement('a');
   card.className = 'card';
   card.href = page || '#';
@@ -98,6 +134,13 @@ function makeTile([title, kind, image, page], i) {
   const art = document.createElement('div');
   art.className = 'art';
   art.style.background = image ? `center / cover no-repeat url("${image}")` : artBackground(i);
+  if (video && covers) {
+    const v = document.createElement('video');
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: image, src: video });
+    v.setAttribute('aria-hidden', 'true');
+    art.append(v);
+    covers.observe(v);
+  }
   const meta = document.createElement('div');
   meta.className = 'meta';
   const t = document.createElement('b'); t.textContent = title;
