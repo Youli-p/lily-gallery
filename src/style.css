@@ -341,9 +341,10 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 .mw-tile:hover .mw-cap,.mw-tile:focus-visible .mw-cap{opacity:1;transform:none}
 @media (hover:none){.mw-cap{opacity:1;transform:none}}
 /* 5:7 frames trim the empty space above and below a 9:16 film; the viewer shows all of it */
-.mw.few .mw-tile{aspect-ratio:5/7}
 .mw-media{object-position:50% 28%}
-@media (max-width:599px){.mw.few .mw-grid{grid-template-columns:1fr;gap:18px}} /* phones: one large frame after the other */
+.mw-soon{cursor:default;display:grid;place-items:center}
+.mw-soon span{position:relative;font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--ink-2);text-shadow:var(--halo)}
+.mw-soon .mw-media{filter:brightness(.6)}
 /* Desktop: a 5-column wall, heading in the empty centre cell. Pieces rest muted and light up on hover
    while the others sink a little further into the dark. */
 @media (min-width:900px){
@@ -365,19 +366,12 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
  .mw-tile:nth-child(n+7){display:none}
  .mw-media{filter:grayscale(.45) brightness(var(--dim,.6)) contrast(1.05)}
  .mw-tile:hover .mw-media,.mw-tile:focus-visible .mw-media{filter:none;transform:scale(1.06)}
- .mw-grid:has(.mw-tile:hover) .mw-tile:not(:hover) .mw-media{filter:grayscale(.7) brightness(calc(var(--dim,.6) * .6))}
+ .mw-grid:has(button.mw-tile:hover) .mw-tile:not(:hover) .mw-media{filter:grayscale(.7) brightness(calc(var(--dim,.6) * .6))}
+ .mw-soon:hover .mw-media{filter:grayscale(.45) brightness(var(--dim,.6)) contrast(1.05);transform:none}
  .mw-tile:not(:hover) .mw-play{opacity:.55}
  .mw-head{position:absolute;inset:0;display:grid;place-content:center;padding:56px 0 0;pointer-events:none;
    background:radial-gradient(28% 24% at 50% 52%,rgba(7,7,12,.75),transparent 100%)}
  .mw-head>*{text-shadow:var(--halo)}
- /* one or two pieces: large upright frames either side of the heading */
- .mw.few .mw-grid{--w:min(calc((100vh - 130px) * .714), 32vw);width:94vw;grid-template-columns:var(--w) var(--w);grid-template-rows:auto;justify-content:space-between;gap:0}
- .mw.few .mw-tile:nth-child(n){grid-area:auto}
- .mw.few .mw-media{filter:grayscale(.12) brightness(.74)}
- .mw.few .mw-tile:hover .mw-media,.mw.few .mw-tile:focus-visible .mw-media{filter:none;transform:scale(1.03)}
- .mw.few .mw-grid:has(.mw-tile:hover) .mw-tile:not(:hover) .mw-media{filter:grayscale(.4) brightness(.42)}
- .mw.few .mw-head{background:none;justify-content:center;grid-template-columns:26vw}
- .mw.few .mw-head h2 i{display:block}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){ .mw{height:auto} .mw-stage{position:relative;height:100vh} }
 

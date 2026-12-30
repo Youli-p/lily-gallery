@@ -123,7 +123,7 @@ export function startViewer(items, { reduce }) {
   }
 
   document.getElementById('artGrid').addEventListener('click', (e) => {
-    const tile = e.target.closest('.mw-tile');
+    const tile = e.target.closest('button.mw-tile');
     if (tile) open(+tile.dataset.i, tile);
   });
   bg.addEventListener('click', close);
