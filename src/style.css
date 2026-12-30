@@ -18,9 +18,7 @@
   /* Letter-spacing tightens as type grows, opens as it shrinks */
   --tr-display:-.03em;--tr-accent:-.01em;--tr-text:0em;--tr-ui:.01em;--tr-label:.14em;
   /* Line-height: tight for headings, open for reading */
-  --lh-display:1.04;--lh-head:1.08;--lh-lead:1.5;--lh-body:1.6;--lh-ui:1.35;
-  /* the soft dark halo every line over the 3D scene carries */
-  --halo:0 0 22px rgba(4,4,8,.95),0 0 6px rgba(4,4,8,.85)}
+  --lh-display:1.04;--lh-head:1.08;--lh-lead:1.5;--lh-body:1.6;--lh-ui:1.35;}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/var(--lh-body) var(--sans);letter-spacing:var(--tr-text);overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -64,25 +62,23 @@ html{scrollbar-gutter:stable}
 canvas#c{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
 .ready canvas#c{opacity:1}
 nav{position:fixed;top:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px clamp(16px,4vw,40px);font-size:var(--t-small);letter-spacing:var(--tr-ui);background:linear-gradient(rgba(7,7,12,.94),rgba(7,7,12,.8) 55%,rgba(7,7,12,0))}
-nav a{text-shadow:var(--halo)} /* the menu keeps its contrast where the chain or the flower passes behind it */
 nav .mark{display:inline-flex;align-items:center;justify-self:start;line-height:0}
 nav .mark img{height:30px;width:auto;display:block;transition:opacity .3s}nav .mark:hover img{opacity:.75}
 nav .links{display:flex;gap:clamp(12px,2.4vw,28px)}
 nav .links a{color:var(--ink-2);transition:color .3s}nav .links a:hover{color:var(--ink)}
 /* the same outlined pill as "Retune Roselily" (.reimagine) */
 nav .cta{justify-self:end;display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(238,237,246,.25);background:rgba(7,7,12,.55);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);font:500 var(--t-small)/1 var(--sans);letter-spacing:var(--tr-ui);text-shadow:none;transition:border-color .3s,background .3s}
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);font:500 var(--t-small)/1 var(--sans);letter-spacing:var(--tr-ui);transition:border-color .3s,background .3s}
 nav .cta:hover{border-color:rgba(238,237,246,.6);background:rgba(20,18,32,.6)}
 nav .cta:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 nav .cta .arr{display:inline-block;color:var(--pink);transition:transform .35s cubic-bezier(.2,.7,.2,1)}nav .cta:hover .arr{transform:translate(2px,-2px)}
 @media(max-width:700px){nav .links{display:none}nav{grid-template-columns:1fr auto}}
 main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the side; never let them widen the page */
 .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:90px 16px 40px;position:relative}
-/* the name and field, small above the headline, on a soft veil so it reads over the flower's stem and leaves */
-.kicker{position:relative;isolation:isolate;margin:0 0 clamp(10px,1.8vh,18px);font-size:var(--t-head);font-weight:500;line-height:var(--lh-head);letter-spacing:var(--tr-display);color:var(--ink-2);text-shadow:var(--halo)}
-.kicker::before{content:"";position:absolute;inset:-60% 8%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(7,7,12,.82),rgba(7,7,12,.6) 60%,rgba(7,7,12,0))}
+/* the name and field, small above the headline */
+.kicker{position:relative;isolation:isolate;margin:0 0 clamp(10px,1.8vh,18px);font-size:var(--t-head);font-weight:500;line-height:var(--lh-head);letter-spacing:var(--tr-display);color:var(--ink-2)}
 /* the headline: the end of it in the pink italic of the story lines */
-.word{font-weight:500;font-size:var(--t-hero);line-height:1;letter-spacing:var(--tr-display);margin:0;color:var(--ink);text-shadow:0 2px 30px rgba(5,5,10,.7);position:relative;z-index:1}
+.word{font-weight:500;font-size:var(--t-hero);line-height:1;letter-spacing:var(--tr-display);margin:0;color:var(--ink);position:relative;z-index:1}
 .word span{display:block}
 .word i{font-family:var(--serif);font-weight:400;color:var(--pink);letter-spacing:var(--tr-accent);font-size:1.16em}
 .doors{display:flex;justify-content:center;gap:clamp(32px,4vw,56px);margin-top:clamp(26px,4.4vh,44px);font-size:var(--t-lead);line-height:1}
@@ -108,22 +104,17 @@ a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:foc
 /* Each chapter is several screens of scroll (--ch), after Noomo: its text stays still in the middle of the screen
    (sticky) while the scene changes round it; the words blur in, hold and blur out (scroll.js). Chapters overlap by
    one screen, so the next one's text takes over the moment the last one's lets go: the text never slides up the page. */
-:root{--ch:3.35}
+:root{--ch:3.1}
 @media (max-width:899px){:root{--ch:2.9}}
 .story{height:calc(var(--ch) * 100vh);text-align:center;pointer-events:none}
 .story+.story{margin-top:-100vh}
-/* two chapters take their time, each a screen and a half longer: the chains holding the flower (02), and the
-   flower turning into the seed (05) */
+/* two chapters take longer: the chains holding the flower (02), and the flower turning into the seed (04) */
 #story-constraint{height:calc((var(--ch) + 1.5) * 100vh)}
-#story-rebirth{height:275vh} /* no words here: the flower turns to light and the seed appears */
+#story-rise{height:440vh} /* (its moments are set in scroll.js) */
 .story>div{position:sticky;top:0;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
   align-items:center;width:min(100%,880px);margin:0 auto;
   padding:calc(60px + 22vh) 16px 60px} /* the text a little below the middle, the flower a little above it (scroll.js) */
-/* the veil behind each chapter's text (its strength follows the words in and out: reveal.js) */
 .story.held>div{position:fixed;left:0;right:0;top:0} /* phones: see scrubChapter in reveal.js */
-.story>div::before{content:"";position:absolute;left:50%;top:calc(50% + 11vh);width:min(118%,1040px);height:min(58vh,520px);translate:-50% -50%;
-  background:radial-gradient(closest-side,rgba(7,7,12,.66),rgba(7,7,12,.42) 55%,rgba(7,7,12,0));opacity:var(--veil,0);pointer-events:none;z-index:-1}
-#story-seed>div::before{display:none} /* the seed's chapter is dark already */
 /* Type, after Noomo's pairing: each line is a quiet, tightly set sans phrase, and its key word comes in large,
    on its own, in italic serif: small and large side by side, rather than one size throughout. */
 .line{font-family:var(--sans);font-weight:500;font-size:var(--t-head);line-height:var(--lh-head);letter-spacing:var(--tr-display);
@@ -133,12 +124,11 @@ a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:foc
   letter-spacing:var(--tr-accent);margin-top:.04em}
 .w{display:inline-block;will-change:transform,filter,opacity}
 /* phones (reveal.js): words only fade; the story's blocks each keep a steady layer of their own while scrolling */
-@media (hover:none),(max-width:700px){.w{will-change:auto}.line,.story-sub,.pr h3,.pr p{will-change:opacity;transform:translateZ(0)}}
+@media (hover:none),(max-width:700px){.w{will-change:auto}.line,.story-sub{will-change:opacity;transform:translateZ(0)}}
 .line i{color:var(--pink)}
-/* the seed rests just above the middle: these two lines sit lower, leaving room between them and the seed */
-#story-seed>div{justify-content:flex-start;padding-top:46vh}
-.story-sub{margin:clamp(20px,2.9vh,32px) auto 0;max-width:38ch;text-wrap:balance;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub);text-shadow:var(--halo)}
-.doors,.line{text-shadow:var(--halo)}
+/* the seed rests just above the middle: this line starts lower, leaving room between them */
+#story-rise>div{justify-content:flex-start;padding-top:46vh}
+.story-sub{margin:clamp(20px,2.9vh,32px) auto 0;max-width:38ch;text-wrap:balance;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub)}
 /* Hero: the open flower fills the upper part of the screen; the name and links sit along the bottom. */
 .hero{place-items:end center;padding-bottom:max(84px,10.5vh)} /* room for the scroll hint below the links */
 /* phones: the name and links sit higher, nearer the middle of the screen */
@@ -206,15 +196,13 @@ section:focus{outline:none}
 /* phones: a centre cut of the picture (66 KB instead of 227 KB); like the full one it always fills the width,
    trimming top or sides as the screen's shape needs */
 @media (max-width:700px){.contact-field{height:46%;background-image:url(/assets/lily-field-sm.webp)}}
+.intro-on .contact-field{background-image:none} /* it loads after the opening, once the flower is in */
 .contact-field::after{content:"";position:absolute;inset:0;opacity:.1;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .contact.sec::before{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.contact .wrap{position:relative;text-shadow:var(--halo)}
-/* the same soft veil the story's text has, so the invitation reads over the reborn flower */
-.contact .wrap::before{content:"";position:absolute;left:50%;top:50%;width:min(125%,1150px);height:125%;translate:-50% -50%;
-  background:radial-gradient(closest-side,rgba(7,7,12,.72),rgba(7,7,12,.48) 60%,rgba(7,7,12,0));z-index:-1;pointer-events:none}
+.contact .wrap{position:relative}
 .avail{display:inline-flex;align-items:center;gap:10px;margin:18px 0 0;padding:7px 14px;border-radius:999px;border:1px solid rgba(238,237,246,.16);
-  background:rgba(7,7,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--ink-2);text-shadow:none}
+  background:rgba(7,7,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--ink-2)}
 .avail .dot{position:relative;width:7px;height:7px;border-radius:50%;background:#9be3b8}
 .avail .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#9be3b8;animation:availPulse 2.4s ease-out infinite}
 @keyframes availPulse{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
@@ -222,7 +210,7 @@ section:focus{outline:none}
 .contact-sub{margin:clamp(18px,2.6vh,26px) auto 0;max-width:34ch;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub)}
 .cta-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 20px;margin-top:clamp(28px,4.5vh,44px)}
 .hello{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 34px;border:0;border-radius:999px;background:var(--pink);color:#1a1020;
-  font:600 var(--t-lead)/1 var(--sans);letter-spacing:var(--tr-text);text-shadow:none;cursor:pointer;box-shadow:0 10px 40px rgba(242,196,220,.22);
+  font:600 var(--t-lead)/1 var(--sans);letter-spacing:var(--tr-text);cursor:pointer;box-shadow:0 10px 40px rgba(242,196,220,.22);
   transition:background .35s,box-shadow .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .hello:hover,.hello:focus-visible{background:#fff;box-shadow:0 12px 50px rgba(242,196,220,.4)}
 .hello:active{transform:scale(.97)}
@@ -343,7 +331,7 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 /* 5:7 frames trim the empty space above and below a 9:16 film; the viewer shows all of it */
 .mw-media{object-position:50% 28%}
 .mw-soon{cursor:default;display:grid;place-items:center}
-.mw-soon span{position:relative;font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--ink-2);text-shadow:var(--halo)}
+.mw-soon span{position:relative;font-size:var(--t-small);letter-spacing:var(--tr-ui);color:var(--ink-2)}
 .mw-soon .mw-media{filter:brightness(.6)}
 /* Desktop: a 5-column wall, heading in the empty centre cell. Pieces rest muted and light up on hover
    while the others sink a little further into the dark. */
@@ -369,9 +357,7 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
  .mw-grid:has(button.mw-tile:hover) .mw-tile:not(:hover) .mw-media{filter:grayscale(.7) brightness(calc(var(--dim,.6) * .6))}
  .mw-soon:hover .mw-media{filter:grayscale(.45) brightness(var(--dim,.6)) contrast(1.05);transform:none}
  .mw-tile:not(:hover) .mw-play{opacity:.55}
- .mw-head{position:absolute;inset:0;display:grid;place-content:center;padding:56px 0 0;pointer-events:none;
-   background:radial-gradient(28% 24% at 50% 52%,rgba(7,7,12,.75),transparent 100%)}
- .mw-head>*{text-shadow:var(--halo)}
+ .mw-head{position:absolute;inset:0;display:grid;place-content:center;padding:56px 0 0;pointer-events:none}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){ .mw{height:auto} .mw-stage{position:relative;height:100vh} }
 
@@ -419,46 +405,16 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 }
 @media (prefers-reduced-motion:reduce){.reimagine .spark.flip,.reimagine .name.flip{animation:none}}
 
-/* How ideas grow: thoughts either side of the seed, after Noomo's principles. A sans heading with one italic serif
-   word, a hairline that reaches toward the seed, and the thought below it. */
-.grow{position:relative;display:grid;gap:62vh;padding:40vh clamp(20px,5vw,80px) 60vh;max-width:1500px;margin:0 auto}
-.pr{width:min(40%,600px)}
-.pr.r{justify-self:end}
-.pr.l{justify-self:start}
-.pr h3{margin:0;font-family:var(--sans);font-weight:500;font-size:var(--t-head);line-height:var(--lh-head);letter-spacing:var(--tr-display);text-shadow:var(--halo)}
-.pr .rule{display:block;height:1px;margin:clamp(18px,2.6vh,28px) 0 clamp(22px,3.2vh,34px);transform-origin:var(--from) 50%;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-.pr.r .rule{--from:100%;margin-left:-22%;background:linear-gradient(90deg,transparent,rgba(238,237,246,.28) 40%,rgba(238,237,246,.12))}
-.pr.l .rule{--from:0%;margin-right:-22%;background:linear-gradient(90deg,rgba(238,237,246,.12),rgba(238,237,246,.28) 60%,transparent)}
-.pr h3{text-wrap:balance}
-.pr.drawn .rule{transform:scaleX(1)}
-.pr p{margin:0;text-wrap:pretty;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--ink-2);text-shadow:var(--halo)}
-.pr.l h3,.pr.l p{text-align:right}
-.pr.l p{padding-left:12%}
-.pr.r p{padding-right:4%}
-@media (max-width:899px){
- /* phones: there is no room either side, so the seed stays where it is and the thoughts take turns just below it,
-    in the same place as the chapters' text; pinned to the screen like them (scroll.js: the thoughts) */
- .grow{display:block;height:340vh;padding:0;pointer-events:none}
- .pr{position:fixed;left:0;right:0;top:0;width:auto;height:100vh;box-sizing:border-box;padding:46vh 24px 0;text-align:center;opacity:0}
- .pr h3{text-wrap:balance}
- .pr p{max-width:32ch;margin:0 auto;text-wrap:balance}
- .pr.l h3,.pr.l p{text-align:center}
- .pr.l p,.pr.r p{padding:0}
- .pr.l .rule,.pr.r .rule{--from:50%;width:min(56%,240px);margin:18px auto 20px;background:linear-gradient(90deg,transparent,rgba(238,237,246,.34),transparent)}
-}
-@media (max-width:899px) and (max-height:500px){.pr{padding-top:24vh}}
-@media (prefers-reduced-motion:reduce){.pr .rule{transition:none}}
-
 /* The story's last words, before Digital Art: one large line, held still
-   while the seed grows into the flower and the garden draws itself round it. It overlaps the empty end of the thoughts, so it begins as the last one leaves. */
-.light{position:relative;height:496vh;margin-top:-60vh;text-align:center;pointer-events:none}
+   while the seed grows into the flower and the garden draws itself round it. It begins as the last chapter's words leave. */
+.light{position:relative;height:420vh;margin-top:-100vh;text-align:center;pointer-events:none}
 .light>div{position:sticky;top:0;height:100vh}
 .light.held>div{position:fixed;left:0;right:0;top:0} /* phones: see scrubChapter in reveal.js */
-.light p,.light h2{position:absolute;left:0;right:0;margin:0 auto;padding:0 20px;font-family:var(--sans);font-weight:500;letter-spacing:var(--tr-display);text-shadow:var(--halo);text-wrap:balance}
-.lt-big{top:72vh;font-size:var(--t-head);line-height:var(--lh-head)} /* set like the story lines: a quiet phrase, its end large below */
+.light p,.light h2{position:absolute;left:0;right:0;margin:0 auto;padding:0 20px;font-family:var(--sans);font-weight:500;letter-spacing:var(--tr-display);text-wrap:balance}
+.lt-big{top:33vh;font-size:var(--t-head);line-height:var(--lh-head)} /* set like the story lines: a quiet phrase, its end large below */
 .lt-big i{display:block;font-family:var(--serif);font-weight:400;font-style:italic;color:var(--pink);letter-spacing:var(--tr-accent);font-size:2.15em;line-height:.92}
 @media (max-width:899px){
- .light{height:430vh;margin-top:-100vh}
- .lt-big{top:50vh}
+ .light{height:390vh}
+ .lt-big{top:36vh}
 }
 

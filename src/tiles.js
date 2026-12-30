@@ -13,8 +13,8 @@ const PAL = [
 // To add a piece, add a line: the first two hang either side of the heading, the next four above and below it. More
 // than six show on phones and in the viewer.
 export const ART = [
-  { title: 'Butterflies in my stomach', kind: 'Animated poem', src: '/art/butterflies.mp4', poster: '/art/butterflies.jpg', from: 8.6, shape: 9 / 16 },
-  { title: 'White Christmas', kind: 'Animated advent calendar', src: '/art/white-christmas.mp4', poster: '/art/white-christmas.jpg', from: 23.6, shape: 9 / 16 },
+  { title: 'Butterflies in my stomach', kind: 'Animated poem', src: '/art/butterflies.mp4', poster: '/art/butterflies.webp', from: 8.6, shape: 9 / 16 },
+  { title: 'White Christmas', kind: 'Animated advent calendar', src: '/art/white-christmas.mp4', poster: '/art/white-christmas.webp', from: 23.6, shape: 9 / 16 },
 ];
 
 // The ring has six places. Those without a piece yet stay a soft colour that says "Coming soon" and does not open.
@@ -32,6 +32,11 @@ export function artBackground(i) {
 // The Digital Art wall: one button per piece; clicking opens the viewer (viewer.js).
 const DIM = [0.62, 0.5, 0.7, 0.55, 0.66, 0.48, 0.6, 0.72, 0.52, 0.64, 0.58, 0.7, 0.5, 0.62]; // varied, like prints in a dark room
 
+// stills load as the wall comes near, so they never compete with the flower for the first download
+const stills = new IntersectionObserver((list) => {
+  for (const { target: v, isIntersecting } of list) if (isIntersecting) { v.poster = v.dataset.poster; stills.unobserve(v); }
+}, { rootMargin: '250% 0px' });
+
 export function fillArtWall(id, list) {
   const el = document.getElementById(id);
   const tiles = list.map((it, i) => {
@@ -46,7 +51,7 @@ export function fillArtWall(id, list) {
     if (it.src && video) {
       media = document.createElement('video');
       Object.assign(media, { src: it.src, muted: true, loop: true, playsInline: true, preload: it.poster ? 'none' : 'metadata' });
-      if (it.poster) media.poster = it.poster;
+      if (it.poster) { media.dataset.poster = it.poster; stills.observe(media); }
       if (it.from) media.currentTime = it.from;
       tile.addEventListener('pointerenter', () => media.play().catch(() => {}));
       tile.addEventListener('pointerleave', () => media.pause());

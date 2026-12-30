@@ -37,7 +37,7 @@ export function createLight(lily) {
     uniform float uVeil, uHeart; uniform vec3 uBase;
     void main() {
       float r = length((vUv - 0.5) * vec2(uAspect, 1.0));
-      vec3 glow = uColor * uHeart * exp(-r * r * 5.0);
+      vec3 glow = uColor * uHeart * exp(-r * r * 2.2);
       gl_FragColor = vec4(max(vec3(0.0), uBase + shaft() + glow + grain()), smoothstep(0.0, 1.0, uVeil * 1.9 - r * 0.7));
     }`);
   // and the flower's upper edges catch it

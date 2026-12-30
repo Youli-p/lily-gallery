@@ -62,8 +62,9 @@ export function createDust(flower) {
     points.renderOrder = 4; points.frustumCulled = false;
     flower.add(points);
   }
-  // dust 0–1; the flower's own parts give way as the light takes over (`solid`: show them anyway, as when it grows back)
-  return function update(t, dust, solid = dust < 0.62, target = null) {
+  // dust 0–1; the flower's own parts give way as the light takes over
+  return function update(t, dust, target = null) {
+    const solid = dust < 0.62;
     if (dust > 0.001 && !points) build();
     if (!points) { for (const ch of flower.children) ch.visible = solid; return; }
     points.visible = dust > 0.001 && dust < 0.999;

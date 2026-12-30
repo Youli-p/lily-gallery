@@ -1,6 +1,6 @@
 # Lily Gallery
 
-Youli Pan's digital-art site: a glass 3D lily that blooms as you scroll, then two galleries. See `HANDOFF.md` for the design brief.
+Youli Pan's digital-art site: a glass 3D lily that blooms as you scroll, grows into a garden, then two galleries. See `HANDOFF.md` for the design brief.
 
 ## Run it
 
@@ -16,14 +16,14 @@ Then open http://localhost:5173. The page reloads whenever a file changes.
 
 ## Files
 
-- `index.html`: page markup (nav, hero, story lines, galleries, about, contact, footer)
+- `index.html`: page markup (nav, hero, story lines, galleries, about, contact, footer); `side/`: one page per side project
 - `src/style.css`: all styles
 - `src/lily.js`: three.js scene, the lily model, glass material and bloom hinges
 - `src/scroll.js`: render loop, Lenis smooth scroll and the GSAP scroll story
-- `src/tiles.js`: gallery tile data (placeholders for now)
+- `src/tiles.js`: gallery tile data: add new pieces and projects here
 - `src/debug.js`: the `?debug` inspector
-- `public/models/white_lily.glb`: the segmented Tripo3D lily (18 parts)
-- `prototype/index.html`: the original single-file prototype, kept for reference
+- `public/models/`: the flower, its leaves and the seed, packed for the web. Run any new model through `node tools/shrink_models.mjs <in.glb> <out.glb>` first
+- `blender/`, `tools/`: the working files and scripts the models and pictures were made with (not published)
 
 ## Tuning the bloom
 
