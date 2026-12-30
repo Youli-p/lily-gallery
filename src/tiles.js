@@ -4,19 +4,25 @@ const PAL = [
   ['#a6e3ff', '#9e86e6'], ['#d7c2ff', '#ffd9ec'], ['#7f8cff', '#f7c9e8'],
 ];
 
-// Digital Art: your images and videos. Each piece is { title, kind, type, src, poster }.
+// Digital Art: your images and videos. Each piece is { title, kind, type, src, poster, from, shape }.
 //   type    'image' or 'video' (sets the placeholder icon; with src it is worked out from the file name)
 //   src     the file, e.g. '/art/glass-lily.mp4' or '/art/yolo.jpg' (put files in public/art/)
-//   poster  optional still for a video, shown before it plays (also used by the hero frames)
-// Leave src out and a coloured placeholder shows instead. On desktop the wall is laid out for 6 pieces
-// around the heading (see .mw-tile:nth-child in style.css); more still show on phones and in the viewer.
+//   poster  still for a video, shown until it plays (with one, the video itself loads only when it's played)
+//   from    seconds into the video where the wall's preview starts (match it to the poster)
+//   shape   width / height, so the viewer opens at the right shape before the file has loaded
+// To add a piece, add a line. One or two pieces hang as large upright frames either side of the heading; from three
+// on, the wall becomes a ring of up to 6 smaller square ones around it (.mw-tile:nth-child in style.css); more still
+// show on phones and in the viewer. Leave src out and a coloured placeholder shows instead.
 export const ART = [
-  { title: 'Lost Blue-White Country', kind: 'Travel film', type: 'video' },
-  { title: 'Yolo, digital traveller', kind: 'AI character', type: 'image' },
-  { title: 'Godzilla Said', kind: 'Motion poster', type: 'video' },
-  { title: 'Baby Lamb', kind: 'Character IP', type: 'image' },
-  { title: 'Glass Lily', kind: '3D study', type: 'video' },
-  { title: 'Night Garden', kind: 'Animation loop', type: 'video' },
+  { title: 'Butterflies in my stomach', kind: 'Animated poem', src: '/art/butterflies.mp4', poster: '/art/butterflies.jpg', from: 8.6, shape: 9 / 16 },
+  { title: 'White Christmas', kind: 'Animated advent calendar', src: '/art/white-christmas.mp4', poster: '/art/white-christmas.jpg', from: 23.6, shape: 9 / 16 },
+  // waiting for their files:
+  // { title: 'Lost Blue-White Country', kind: 'Travel film', type: 'video' },
+  // { title: 'Yolo, digital traveller', kind: 'AI character', type: 'image' },
+  // { title: 'Godzilla Said', kind: 'Motion poster', type: 'video' },
+  // { title: 'Baby Lamb', kind: 'Character IP', type: 'image' },
+  // { title: 'Glass Lily', kind: '3D study', type: 'video' },
+  // { title: 'Night Garden', kind: 'Animation loop', type: 'video' },
 ];
 
 export const isVideo = (it) => (it.src ? /\.(mp4|webm|mov|m4v)$/i.test(it.src) : it.type === 'video');
@@ -32,6 +38,7 @@ const DIM = [0.62, 0.5, 0.7, 0.55, 0.66, 0.48, 0.6, 0.72, 0.52, 0.64, 0.58, 0.7,
 
 export function fillArtWall(id, list) {
   const el = document.getElementById(id);
+  el.closest('.mw').classList.toggle('few', list.length < 3);
   const tiles = list.map((it, i) => {
     const video = isVideo(it);
     const tile = document.createElement('button');
@@ -43,8 +50,9 @@ export function fillArtWall(id, list) {
     let media;
     if (it.src && video) {
       media = document.createElement('video');
-      Object.assign(media, { src: it.src, muted: true, loop: true, playsInline: true, preload: 'metadata' });
+      Object.assign(media, { src: it.src, muted: true, loop: true, playsInline: true, preload: it.poster ? 'none' : 'metadata' });
       if (it.poster) media.poster = it.poster;
+      if (it.from) media.currentTime = it.from;
       tile.addEventListener('pointerenter', () => media.play().catch(() => {}));
       tile.addEventListener('pointerleave', () => media.pause());
     } else if (it.src) {

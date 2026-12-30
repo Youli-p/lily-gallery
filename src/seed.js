@@ -177,11 +177,9 @@ export function createSeed(lily) {
     col.seed.value.copy(col.mood.value).lerp(line, T.seed);
   }
 
-  // leave: 0–1, the seed giving way to the bud that grows from it: it swells a touch and its lines fade, the light stays, softer
+  // leave: 0–1, the seed giving way to the bud that grows from it: it swells a touch and its lines fade, the light widens over the garden (light.js)
   function update(t, { x, y, show, grow, light = 0, leave = 0, mood = [21, 20, 42] }) {
     root.visible = show > 0.001;
-    if (!root.visible) return;
-    setColours(mood);
     cam.updateMatrixWorld();
     cam.getWorldDirection(fwd);
     // the camera's view offset puts the flower at (x, y) from the screen centre, so the seed goes to that spot
@@ -190,6 +188,8 @@ export function createSeed(lily) {
     v.set(x * 2, -(y + drop) * 2, 0.5).unproject(cam).sub(cam.position).normalize();
     root.position.copy(cam.position).addScaledVector(v, SEED.depth / v.dot(fwd));
     root.quaternion.copy(cam.quaternion);
+    if (!root.visible) return; // (its place is kept up to date: the flower's points gather there before it shows)
+    setColours(mood);
 
     // the seed drops in a touch and swells into place, then breathes
     const fit = Math.min(1, Math.max(0.6, cam.aspect * 1.2)); // smaller on narrow (phone) screens
@@ -203,7 +203,7 @@ export function createSeed(lily) {
     lights.position.copy(seed.position);
     lights.scale.setScalar(fit);
     glow.uTime.value = t;
-    glow.uAmount.value = light * show * (1 - leave * 0.5);
+    glow.uAmount.value = light * show * (1 - leave);
     motes.material.uniforms.uScale.value = lily.renderer.getPixelRatio() * SEED.depth; // size in pixels at the seed's depth
     lights.visible = light * show > 0.001;
 
@@ -218,6 +218,7 @@ export function createSeed(lily) {
     }
     if (age >= 1) burstAt = null;
   }
+  update.place = root.position;
   update.burst = () => { burstAsk = true; };
   return update;
 }

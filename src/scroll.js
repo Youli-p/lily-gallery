@@ -7,6 +7,7 @@ import { createChains, chainSway } from './chains.js';
 import { createSeed } from './seed.js';
 import { createDust } from './dust.js';
 import { createGarden } from './garden.js';
+import { createLight } from './light.js';
 import { startMotionWall } from './motionWall.js';
 
 // Where the flower sits in each part of the page. After Noomo, the story lines sit near the middle of the screen and
@@ -35,6 +36,18 @@ const REGROWN = {
   foot: new THREE.Vector3(0.05, 0, 0.12), up: new THREE.Vector3(-0.34, 0.42, 0.84).normalize(),
   stand: new THREE.Vector3(0.2, 1, 0).normalize(), height: 0.98,
 };
+// On to Digital Art, after "they invite us inside": the camera rises over the flower and moves in to its heart, a soft
+// light closes over it (light.js), and the wall opens out of the same spot.
+const ENTER = {
+  wide:   { camR: 0.95, camY: 2.3, y: 0.02 },
+  narrow: { camR: 1.5, camY: 3.4, y: -0.02 },
+};
+// The guiding light (light.js) in each chapter: gl how bright, gw how wide. It closes in with the constraints and
+// opens as the flower rises.
+const GUIDE = {
+  hero: { gl: 0.03, gw: 0.5 }, story1: { gl: 0.055, gw: 0.4 }, story2: { gl: 0.045, gw: 0.2 },
+  story3: { gl: 0.06, gw: 0.12 }, rise: { gl: 0.085, gw: 0.34 },
+};
 // Background mood per chapter: the colour of the soft glow behind the flower (RGB, kept dark).
 const MOOD = {
   hero:   { gr: 34, gg: 31, gb: 60 },  // silver-lilac
@@ -56,7 +69,7 @@ export function startSite(lily, { reduce }) {
   const { cam, flower, state } = lily;
   gsap.registerPlugin(ScrollTrigger);
   const P = matchMedia('(min-width: 900px)').matches ? WIDE : NARROW;
-  for (const k of Object.keys(MOOD)) { Object.assign(WIDE[k], MOOD[k]); Object.assign(NARROW[k], MOOD[k]); }
+  for (const k of Object.keys(MOOD)) for (const p of [WIDE, NARROW]) Object.assign(p[k], MOOD[k], GUIDE[k]);
   // rhythm: chain and flower sway together (03). (The chains' bind has its own timeline, below.)
   for (const p of [WIDE, NARROW]) for (const k of Object.keys(p)) p[k] = { rhythm: 0, ...p[k] };
   Object.assign(state, P.hero, { bind: 0 });
@@ -73,14 +86,18 @@ export function startSite(lily, { reduce }) {
   const SEED_MOOD = 52; // how bright the seed scene's background glow is (the look's light colour × this, out of 255)
   const dust = createDust(flower);
   const garden = createGarden(lily, { narrow: P === NARROW }), gardenWords = document.querySelector('.lt-big');
-  const AWAY = P === WIDE ? { x: 0.75, y: 0 } : { x: 0, y: 0.85 };
+  const light = createLight(lily), IN = P === WIDE ? ENTER.wide : ENTER.narrow;
   // the story's flower sits above the middle now (rise.sy); the seed keeps the place it was tuned for
   const SEED_Y = 0.05 - P.rise.sy;
-  const slide = { away: 0 };
+  // enter: moving into the flower; wall: the light over Digital Art, fading as it scrolls on; lift: the veil thinning again
+  const pass = { enter: 0, wall: 1, lift: 0 };
+  // computers: Digital Art overlaps the story's last screen, so the wall comes up out of the flower in place
+  const joined = P === WIDE && !reduce;
+  document.querySelector('#art').classList.toggle('join', joined);
   // The finale (Contact): the story comes full circle. The points of light gather back into the flower, which
   // opens from a bud in its hero pose, free of the chains, behind the invitation. 0 = not yet, 1 = in full bloom.
   const finale = { v: 0 };
-  const FIN = { ...P.hero, ...MOOD.hero, sy: P === WIDE ? -0.15 : -0.17 };
+  const FIN = { ...P.hero, ...MOOD.hero, ...GUIDE.hero, sy: P === WIDE ? -0.15 : -0.17 };
   const FIN_KEYS = Object.keys(FIN);
   const clamp01 = (x) => Math.min(1, Math.max(0, x)), smooth = (x) => x * x * (3 - 2 * x);
   let pastArt = false; // from Digital Art onward the story's flower, chains and seed are put away
@@ -102,18 +119,22 @@ export function startSite(lily, { reduce }) {
   (function frame() {
     const t = clock.getElapsedTime();
     // the finale borrows the flower for a moment: blend the pose toward it, render, then hand the story's pose back
+    pastArt = pass.enter > 0.995; // behind the closed veil the flower is put away (it comes back if you scroll up again)
     const fin = finale.v, regrown = morph.pose > 0.001, saved = fin > 0.001 || regrown ? {} : null;
     if (regrown) {
       for (const key of ['orbit', 'camR', 'camY']) { saved[key] = state[key]; state[key] += (G[key] - state[key]) * morph.pose; }
       saved.bloom = state.bloom; state.bloom = morph.open;
+      if (!reduce) for (const key of ['camR', 'camY']) state[key] += (IN[key] - state[key]) * smooth(pass.enter);
     } else if (saved) {
       const k = smooth(clamp01(fin * 1.6));                       // the pose arrives first...
       for (const key of FIN_KEYS) { saved[key] = state[key]; state[key] += (FIN[key] - state[key]) * k; }
       saved.bloom = state.bloom; state.bloom = smooth(clamp01((fin - 0.4) / 0.6)); // ...then it opens from a bud
     }
     const gather = smooth(clamp01(fin / 0.45));                   // the light flows back into the flower
-    const away = slide.away * (1 - smooth(clamp01(fin * 1.6)));
+    const enter = pass.enter * (1 - smooth(clamp01(fin * 1.6))), away = smooth(clamp01(enter * 1.5)); // away: what fades as you move in
     flower.visible = !pastArt || fin > 0.001;
+    const broken = morph.size2 > 0 ? 0 : morph.dust * (1 - gather); // how far the flower has broken into light
+    lily.dissolve(smooth(clamp01(broken / 0.6)));
     lily.update?.(t);
     // tilt the face up (scroll-driven); in 03 it rocks gently, in step with its chains
     if (!reduce) { pointer.x += (pointer.tx - pointer.x) * 0.06; pointer.y += (pointer.ty - pointer.y) * 0.06; }
@@ -133,21 +154,28 @@ export function startSite(lily, { reduce }) {
     lily.updatePetals?.(t, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), Math.min(1, scrollY / innerHeight), 1 - morph.dust * (1 - gather)); // (nor the flower that grows from it)
     // shift the picture so the flower lands at (sx, sy) on screen without changing the camera angle
     const w = innerWidth, h = innerHeight, sink = morph.sink * SINK;
-    const fy = state.sy + sink + (G.sy - morph.size2 * G.rise - state.sy - sink) * morph.pose; // the flower's height on screen
-    cam.setViewOffset(w, h, -(state.sx + away * AWAY.x) * w, -(fy + away * AWAY.y) * h, w, h);
+    let fy = state.sy + sink + (G.sy - morph.size2 * G.rise - state.sy - sink) * morph.pose; // the flower's height on screen
+    if (!reduce) fy += (IN.y - fy) * smooth(enter);
+    cam.setViewOffset(w, h, -state.sx * w, -fy * h, w, h);
     // glow sits behind the flower and fades away with it on the way to the gallery
     // in the seed scene the background glow takes the look's light colour (dark), so the light and the page are one
     // colour, after Noomo's feather; it changes with Reimagine. It blends in as the seed appears.
     const lc = lily.lightColor.value, k = morph.seed;
     const mood = [state.gr + (lc.r * SEED_MOOD - state.gr) * k, state.gg + (lc.g * SEED_MOOD - state.gg) * k, state.gb + (lc.b * SEED_MOOD - state.gb) * k];
-    lily.setMood(mood[0], mood[1], mood[2], 0.5 + state.sx + away * AWAY.x, 0.5 + fy + away * AWAY.y, 1 - away);
-    chains(t, { show: !pastArt ? 1 - slide.away : 0, bind: state.bind, rhythm: state.rhythm,
+    lily.setMood(mood[0], mood[1], mood[2], 0.5 + state.sx, 0.5 + fy, 1 - away);
+    // the guiding light: each chapter's own, closing in on the points as they gather; the seed's shaft takes over from
+    // it, and hands it back, wide, as the flower opens again. Over the wall it rests, then fades as you scroll on.
+    const onSeed = morph.light * morph.seed * (1 - morph.leave), over = smooth(enter);
+    const gl = (state.gl + (0.075 - state.gl) * morph.open) * (1 - onSeed), gw = state.gw + (0.11 - state.gw) * morph.dust * (1 - morph.open) + (0.36 - state.gw) * morph.open;
+    light(t, { amount: gl + (0.05 * pass.wall - gl) * over, width: (gw + (0.55 - gw) * over) * (P === WIDE ? 1 : 0.7), length: 0.8 - 0.5 * morph.dust * (1 - morph.open), mood, // (over the seed it stops short of its foot)
+      veil: smooth(clamp01((enter - 0.38) / 0.6)) * (1 - pass.lift), heart: 0.07 * Math.sin(Math.PI * clamp01((enter - 0.3) / 0.7)) });
+    chains(t, { show: !pastArt ? 1 - away : 0, bind: state.bind, rhythm: state.rhythm,
       pointer: pointer.on ? { x: pointer.tx, y: pointer.ty } : null });
     // the seed swells out of the sunken flower's spot and floats up to its place
-    seed(t, { x: state.sx + slide.away * AWAY.x, y: state.sy + SEED_Y + sink * (1 - morph.seed) ** 1.5 + slide.away * AWAY.y + morph.centre * G.centre,
+    seed(t, { x: state.sx, y: state.sy + SEED_Y + sink * (1 - morph.seed) ** 1.5 + morph.centre * G.centre,
       show: !pastArt ? morph.seed : 0, grow: morph.grow, light: morph.light, leave: morph.leave, mood });
-    dust(t, morph.size2 > 0 ? 0 : morph.dust * (1 - gather)); // in the seed scene the flower breaks into points of light (and gathers again at the end)
-    garden({ draw: morph.garden, show: pastArt ? 0 : 1 - slide.away, words: gardenWords });
+    dust(t, broken, undefined, seed.place); // in the seed scene the flower breaks into points of light (and gathers again at the end)
+    garden({ draw: morph.garden, show: pastArt ? 0 : 1 - away, words: gardenWords, near: reduce ? 0 : smooth(enter) });
     lily.render();
     if (saved) Object.assign(state, saved);
     requestAnimationFrame(frame);
@@ -193,10 +221,9 @@ export function startSite(lily, { reduce }) {
   // the seed brightens from the moment it lands through the closing thought
   gsap.fromTo(morph, { grow: 0 }, { grow: 1, ease: 'none', immediateRender: false,
     scrollTrigger: { trigger: '#story-rebirth', start: 'center 45%', endTrigger: '#story-seed', end: 'top -70%', scrub } });
-  // once the seed has landed, light falls on it from above and motes drift up round it, strongest as the
-  // thoughts on growing pass by; meanwhile the seed comes down to the middle of the screen between them
+  // as the points gather, light falls from above on the spot where the seed appears, and motes drift up round it; meanwhile the seed comes down to the middle of the screen between them
   gsap.fromTo(morph, { light: 0 }, { light: 1, ease: 'power1.inOut', immediateRender: false,
-    scrollTrigger: { trigger: '#story-rebirth', start: 'center 45%', endTrigger: '#story-grow', end: 'top 30%', scrub } });
+    scrollTrigger: { trigger: '#story-rebirth', start: 'top -15%', endTrigger: '#story-seed', end: 'top -40%', scrub } });
   // once "How does an idea keep growing?" has come in, light bursts out from behind the seed (once each time you
   // scroll down past that point; scrolling back above the chapter's start makes it ready again)
   if (!reduce) {
@@ -236,21 +263,18 @@ export function startSite(lily, { reduce }) {
     .to({}, { duration: 0.01 }, 5.69);
   ScrollTrigger.create({ trigger: '#story-seed', start: 'top bottom', onEnter: garden.load });
   if (!reduce) gsap.fromTo(morph, { spin: 0 }, { spin: REGROWN.turns, ease: 'none', immediateRender: false,
-    scrollTrigger: { trigger: '#story-light', start: 'top -60%', endTrigger: '#art', end: 'top 30%', scrub } });
+    scrollTrigger: { trigger: '#story-light', start: 'top -60%', endTrigger: '#art', end: joined ? 'top -70%' : 'top 30%', scrub } });
   // the chains: they close round the flower as 02 arrives, and swing back to their corners as 03 arrives
   gsap.timeline({ scrollTrigger: { trigger: '#story-constraint', start: 'top 85%', endTrigger: '#story-end', end: 'center 50%', scrub } })
     .fromTo(state, { bind: 0 }, { bind: 1, duration: 1, ease: 'power1.inOut', immediateRender: false })
     .to(state, { bind: 1, duration: 0.6 })
     .to(state, { bind: 0, duration: 1, ease: 'power1.inOut' });
-  // Approaching Digital Art the flower slides out of view, away from the text (right on wide screens, down on
-  // phones). This uses its own value (`away`), so it never fights the story timeline over the flower's pose.
-  gsap.to(slide, { away: 1, ease: 'power1.in', scrollTrigger: { trigger: '#art', start: 'top bottom', end: 'top 30%', scrub } });
-  // From Digital Art onward the flower is not shown at all (it comes back if you scroll up again).
-  ScrollTrigger.create({
-    trigger: '#art', start: 'top 30%',
-    onEnter: () => { pastArt = true; },
-    onLeaveBack: () => { pastArt = false; },
-  });
+  // Into Digital Art: as the closing words leave, you move into the flower (ENTER). With the wall joined on, its top
+  // is already pinned while this plays, hence the negative positions.
+  const at = joined ? { from: 'top 45%', to: 'top -75%' } : { from: 'top 112%', to: 'top 35%' };
+  gsap.to(pass, { enter: 1, ease: 'none', scrollTrigger: { trigger: '#art', start: at.from, end: at.to, scrub } });
+  gsap.to(pass, { lift: 1, ease: 'none', scrollTrigger: { trigger: '#art', start: joined ? 'top -105%' : 'top 0%', end: '+=45%', scrub: true } });
+  gsap.fromTo(pass, { wall: 1 }, { wall: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '#side', start: 'top 95%', end: 'top 35%', scrub: true } });
   // the finale: the flower returns as Contact comes up the screen. Off for now (it repeated the hero); set
   // FINALE to true to bring it back. With it off, finale.v stays 0 and the flower stays put away after Digital Art.
   const FINALE = false;
@@ -265,8 +289,9 @@ export function startSite(lily, { reduce }) {
   // each chapter's text holds still mid-screen while you scroll through it (the first starts as it rises in)
   const phone = matchMedia('(hover: none), (max-width: 700px)').matches;
   gsap.utils.toArray('.story:not(.quiet)').forEach((el, i) => scrubChapter(el, { reduce, start: i ? 'top top' : phone ? 'top 10%' : 'top 45%' }) /* pinned text on phones waits for the hero to leave */);
-  gsap.utils.toArray('.head h2, .head p, .mw-head h2, .mw-sub, .about blockquote, .contact .big').forEach((el) => playOnEnter(el, { reduce }));
-  startMotionWall({ reduce });
+  gsap.utils.toArray('.head h2, .head p, .about blockquote, .contact .big').forEach((el) => playOnEnter(el, { reduce }));
+  document.querySelectorAll('.mw-head h2, .mw-sub').forEach((el) => playOnEnter(el, joined ? { reduce, trigger: '#art', start: 'top -58%', end: 'top -95%' } : { reduce }));
+  startMotionWall({ reduce, joined });
   gsap.utils.toArray('.card').forEach((el, i) => gsap.from(el, {
     opacity: 0, y: 40, duration: 0.8, delay: (i % 3) * 0.08, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' },
   }));

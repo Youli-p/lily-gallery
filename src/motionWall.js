@@ -9,7 +9,7 @@ import gsap from 'gsap';
 // Starting size per column, outer → centre → outer (qart uses 0.5 / 0.6 / 0.7).
 const COL_SCALE = [0.5, 0.6, 0.7, 0.6, 0.5];
 
-export function startMotionWall({ reduce }) {
+export function startMotionWall({ reduce, joined }) {
   const grid = document.getElementById('artGrid');
   const tiles = [...grid.querySelectorAll('.mw-tile')];
   const mm = gsap.matchMedia();
@@ -28,15 +28,18 @@ export function startMotionWall({ reduce }) {
       // pulled in toward the centre: further for small (far) columns, and a little more vertically
       x: (i, el) => off(el).x * (1 - start(el)) * 1.1,
       y: (i, el) => off(el).y * (1 - start(el)) * 1.5,
-      opacity: 0,
+      autoAlpha: 0,
     }, {
-      scale: 1, x: 0, y: 0, opacity: 1,
+      scale: 1, x: 0, y: 0, autoAlpha: 1,
       ease: 'power2.out',
       stagger: { each: 0.03, from: 'edges' }, // inner pieces lead, the outer ones arrive a breath later
-      scrollTrigger: { trigger: '#art', start: 'top 85%', end: 'top top', scrub: 1.4, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: '#art', start: joined ? 'top -42%' : 'top 85%', end: joined ? 'top -108%' : 'top top', scrub: 1.4, invalidateOnRefresh: true },
     });
 
-    return () => gsap.set(tiles, { clearProps: 'transform,opacity' });
+    // joined to the story (scroll.js): the small lines and the faint grid come in with the pieces, out of the same light
+    if (joined) gsap.fromTo('#art', { '--in': 0 }, { '--in': 1, ease: 'none', scrollTrigger: { trigger: '#art', start: 'top -70%', end: 'top -108%', scrub: true } });
+
+    return () => gsap.set(tiles, { clearProps: 'transform,opacity,visibility' });
   });
 
   if (!reduce) {

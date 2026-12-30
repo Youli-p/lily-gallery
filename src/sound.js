@@ -16,7 +16,7 @@ export function startSound() {
   btn.innerHTML = '<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Sound off</span>';
   document.body.append(btn);
 
-  let ctx = null, gain = null, audio = null, on = false, sleep = 0;
+  let ctx = null, gain = null, audio = null, on = false, sleep = 0, film = false;
 
   // Web Audio for the volume: iPhones ignore an <audio> element's own volume setting
   function build() {
@@ -50,13 +50,15 @@ export function startSound() {
         if (on) { on = false; show(); }                  // missing file or blocked: the button says so
         return;
       }
-      if (on) fade(VOLUME, 0.9);
+      if (on) fade(film ? 0 : VOLUME, 0.9);
     } else if (ctx) {
       fade(0, 0.3);
       sleep = setTimeout(() => { audio.pause(); ctx.suspend(); }, 1500);
     }
   }
   btn.addEventListener('click', () => set(!on));
+  // the music gives way while a film with its own sound is open (viewer.js)
+  addEventListener('film', (e) => { film = e.detail.open; if (ctx && on) fade(film ? 0 : VOLUME, film ? 0.25 : 0.9); });
   document.addEventListener('visibilitychange', () => {
     if (!ctx || !on) return;
     if (document.hidden) { audio.pause(); ctx.suspend(); }

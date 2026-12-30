@@ -114,12 +114,14 @@ export function scrubFinale(section, { reduce } = {}) {
 }
 
 // Played once when the element enters the viewport (section headings, quotes).
-export function playOnEnter(el, { reduce, start = 'top 85%', delay = 0 } = {}) {
+export function playOnEnter(el, { reduce, trigger = el, start = 'top 85%', delay = 0, end = null } = {}) {
   const words = splitWords(el);
   if (reduce) return;
+  if (end) gsap.set(words, HIDDEN);
   gsap.fromTo(words, HIDDEN, {
     ...SHOWN, stagger: 0.06, duration: 0.9, delay, ease: 'power3.out',
-    scrollTrigger: { trigger: el, start, once: true },
+    // with an `end`, they follow the scroll between the two, and leave again when you scroll back up
+    scrollTrigger: end ? { trigger, start, end, scrub: 0.9 } : { trigger, start, once: true },
   });
 }
 

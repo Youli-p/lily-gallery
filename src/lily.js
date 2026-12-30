@@ -327,14 +327,31 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   // and a subtle green, set by the angle you see each part of the petal at and its place on the flower, drifting
   // slowly over time, and stronger toward the edges, where real opal shows its colour.
   const opalTime = { value: 0 };
+  // dissolving (the flower giving way to points of light): 0 whole … 1 gone, eaten away in soft patches with a faint lit edge
+  const dissolve = { uDissolve: { value: 0 }, uFlowerInv: { value: new THREE.Matrix4() } };
   const flowerMat = (m, inside, opal = 0) => {
     if (inside) m.defines = { ...m.defines, GLOW_INSIDE: '' };
     if (opal) m.defines = { ...m.defines, OPAL: '' };
     m.clippingPlanes = [above];
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, seam, { opalTime, opalAmount: { value: opal } });
+      Object.assign(shader.uniforms, seam, dissolve, { opalTime, opalAmount: { value: opal } });
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uFlowerInv; varying vec3 vPlace;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvPlace = (uFlowerInv * modelMatrix * vec4(transformed, 1.0)).xyz;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', `uniform vec3 seamColor; uniform float seamAmount, seamBand, opalTime, opalAmount;
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          float eaten = 1.0;
+          if (uDissolve > 0.0) {
+            eaten = patches(vPlace * 3.4) * 0.6 + patches(vPlace * 13.0) * 0.4 - (uDissolve * 1.16 - 0.08);
+            if (eaten < 0.0) discard;
+          }`)
+        .replace('void main() {', `uniform float uDissolve; varying vec3 vPlace;
+        float spot(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float patches(vec3 p) {            // smooth noise, 0–1
+          vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(spot(i), spot(i + vec3(1,0,0)), f.x), mix(spot(i + vec3(0,1,0)), spot(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(spot(i + vec3(0,0,1)), spot(i + vec3(1,0,1)), f.x), mix(spot(i + vec3(0,1,1)), spot(i + vec3(1,1,1)), f.x), f.y), f.z);
+        }
+        uniform vec3 seamColor; uniform float seamAmount, seamBand, opalTime, opalAmount;
         vec3 opalTone(float t) {          // soft white → pearl → pastel blue → subtle green → back, blended smoothly
           t = fract(t) * 4.0;
           vec3 c0 = vec3(0.93, 0.95, 0.98), c1 = vec3(0.97, 0.88, 0.93), c2 = vec3(0.55, 0.76, 1.0), c3 = vec3(0.58, 0.93, 0.76);
@@ -354,6 +371,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
           vec3 opalCol = opalTone(ot);
           totalEmissiveRadiance += opalCol * opalAmount * 0.35 * (0.25 + 0.75 * opalEdge);
         #endif
+        if (uDissolve > 0.0) totalEmissiveRadiance += seamColor * 0.35 * smoothstep(0.07, 0.0, eaten) * min(1.0, uDissolve * 6.0);
         #if NUM_CLIPPING_PLANES > 0
           float seamD = (clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz)) / seamBand;
           totalEmissiveRadiance += seamColor * seamAmount * exp(-seamD * seamD);
@@ -398,6 +416,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   api.lightColor = { value: new THREE.Color(LOOKS[0].light) }; // the seed scene's light (seed.js, scroll.js)
   api.looks = LOOKS.map((l) => l.name);
   api.render = () => composer.render();
+  api.dissolve = (v) => { dissolve.uDissolve.value = v; };
 
 
   const PART_NAME = /^(threads|glass_petal_\d+|silver_petal_\d+|inner_cup|stamens|base)/;
@@ -602,6 +621,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   // It follows the flower as it opens and closes: each frame it's placed at the stub's (morphed) centre, pointing
   // away from the heart of the flower.
   let stem = null;
+  const leafGlow = { value: 0 };
   const STEM = { length: 0.5, bend: 0.04, sink: 0.06 }; // the neck, in the model's own units (the flower is ~2 across)
   // The leafy stem below it: the stem and three leaves cut from a whole-lily model (public/models/lily_leaves.glb,
   // made by blender/extract_leaves.mjs), drawn as glowing line-work. Its file is 0–49 units tall, stem top at `top`.
@@ -673,7 +693,7 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
       const plant = g.scene.clone(true);
       plant.traverse((m) => {
         if (!m.isMesh) return;
-        m.material = lineDrawn(m.material, { color: api.lineColor, strength: LEAVES.line.strength,
+        m.material = lineDrawn(m.material, { color: api.lineColor, strength: leafGlow,
           sharp: LEAVES.line.sharp, veins: LEAVES.line.veins, fade: LEAVES.fade });
         m.renderOrder = 3;
       });
@@ -702,6 +722,9 @@ export function createLilyScene(canvas, { reduce = false, mobile = false } = {})
   const unfurl = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10)); // slow start, slow finish
   api.update = (t = 0) => {
     opalTime.value = t;
+    flower.updateMatrixWorld();
+    dissolve.uFlowerInv.value.copy(flower.matrixWorld).invert();
+    leafGlow.value = LEAVES.line.strength * (1 - Math.min(1, dissolve.uDissolve.value * 1.3));
     const b = state.bloom;
     for (const p of parts) {
       if (!p.mesh.morphTargetInfluences) continue;

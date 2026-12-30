@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // The flower dissolving into countless points of light: points sampled over the flower's surface, which drift
-// outward and upward and fade as `dust` goes 0 → 1. They live inside the flower group, so they keep its pose.
+// outward and upward as `dust` goes 0 → 1; half of them fade, the rest are drawn together into the seed (`target`). They live inside the flower group, so they keep its pose.
 const DUST = { count: 3000, spread: 1.1, rise: 0.45, size: 0.05, color: 0xe4dcff };
 
 export function createDust(flower) {
@@ -33,18 +33,26 @@ export function createDust(flower) {
     mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { dust: { value: 0 }, time: { value: 0 }, color: { value: new THREE.Color(DUST.color) },
-        spread: { value: DUST.spread }, rise: { value: DUST.rise }, size: { value: DUST.size } },
-      vertexShader: `attribute vec3 dir; attribute float seed; uniform float dust, time, spread, rise, size;
+        spread: { value: DUST.spread }, rise: { value: DUST.rise }, size: { value: DUST.size },
+        target: { value: new THREE.Vector3() } },
+      vertexShader: `attribute vec3 dir; attribute float seed; uniform float dust, time, spread, rise, size; uniform vec3 target;
         varying float vA;
         void main(){
           float d = clamp(dust * (0.75 + 0.5 * seed), 0.0, 1.0);    // each point leaves at its own pace
           vec3 p = position + dir * spread * pow(d, 0.8) * (0.4 + seed);
           p.y += rise * d * d;
           p += 0.04 * d * vec3(sin(time * 1.3 + seed * 40.0), cos(time * 1.1 + seed * 30.0), sin(time + seed * 20.0));
+          // half of them turn inward, slowly circling, and condense where the seed appears
+          float keep = step(0.5, fract(seed * 7.31));
+          float g = keep * smoothstep(0.4, 0.97, dust - 0.12 * (fract(seed * 3.7) - 0.5));
+          float turn = g * 1.4, c = cos(turn), s = sin(turn);
+          p.xz = mat2(c, s, -s, c) * p.xz;
+          p = mix(p, target, g) + dir * vec3(0.05, 0.15, 0.05) * g * fract(seed * 13.7);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = size * (0.5 + seed) * 600.0 / -mv.z;
-          vA = smoothstep(0.0, 0.08, dust) * (1.0 - smoothstep(0.45, 1.0, d)) * 1.8 * (0.6 + 0.4 * sin(time * 3.0 + seed * 60.0));
+          gl_PointSize = size * (0.5 + seed) * mix(1.0, 0.4, g) * 600.0 / -mv.z;
+          float gone = mix(1.0 - smoothstep(0.45, 1.0, d), 0.75 * (1.0 - smoothstep(0.86, 1.0, g)), keep);
+          vA = smoothstep(0.0, 0.25, dust) * gone * 1.5 * (0.6 + 0.4 * sin(time * 3.0 + seed * 60.0));
         }`,
       fragmentShader: `uniform vec3 color; varying float vA;
         void main(){ float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard;
@@ -55,11 +63,12 @@ export function createDust(flower) {
     flower.add(points);
   }
   // dust 0–1; the flower's own parts give way as the light takes over (`solid`: show them anyway, as when it grows back)
-  return function update(t, dust, solid = dust < 0.16) {
+  return function update(t, dust, solid = dust < 0.62, target = null) {
     if (dust > 0.001 && !points) build();
     if (!points) { for (const ch of flower.children) ch.visible = solid; return; }
     points.visible = dust > 0.001 && dust < 0.999;
     mat.uniforms.dust.value = dust; mat.uniforms.time.value = t;
+    if (target) flower.worldToLocal(mat.uniforms.target.value.copy(target));
     for (const ch of flower.children) if (ch !== points) ch.visible = solid;
   };
 }

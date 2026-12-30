@@ -115,7 +115,7 @@ a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:foc
 /* two chapters take their time, each a screen and a half longer: the chains holding the flower (02), and the
    flower turning into the seed (05) */
 #story-constraint{height:calc((var(--ch) + 1.5) * 100vh)}
-#story-rebirth{height:340vh} /* no words here: the flower turns to light and the seed appears */
+#story-rebirth{height:275vh} /* no words here: the flower turns to light and the seed appears */
 .story>div{position:sticky;top:0;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
   align-items:center;width:min(100%,880px);margin:0 auto;
   padding:calc(60px + 22vh) 16px 60px} /* the text a little below the middle, the flower a little above it (scroll.js) */
@@ -290,15 +290,14 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 .snd .lbl{color:var(--ink-2)}.snd.on .lbl{color:var(--ink)}
 
 /* Digital Art wall (motionWall.js), after qart.gallery's "In Motion": muted square prints around a centred
-   heading, over a faint grid and film grain. Phones: heading, then a 2-column grid. */
+   heading, over a faint grid. Phones: heading, then a 2-column grid. */
 .mw{padding:0}
+.mw::before{display:none} /* no panel: it opens out of the story's own light */
 .mw-stage{position:relative;isolation:isolate;display:flex;flex-direction:column}
 .mw-head{order:-1} /* phones: heading above the grid */
-.mw-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+.mw-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--in,1)*.5);
   background:linear-gradient(rgba(200,196,255,.045) 1px,transparent 1px) 0 0/88px 88px,linear-gradient(90deg,rgba(200,196,255,.045) 1px,transparent 1px) 0 0/88px 88px;
   mask:radial-gradient(80% 70% at 50% 50%,#000 40%,transparent 100%);-webkit-mask:radial-gradient(80% 70% at 50% 50%,#000 40%,transparent 100%)}
-.mw-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .mw-head{text-align:center;padding:clamp(70px,10vw,110px) 16px 30px;position:relative;z-index:2}
 .mw-head h2{font-size:var(--t-title);line-height:var(--lh-display);margin:12px 0 18px;font-weight:500;letter-spacing:var(--tr-display)}
 .mw-sub{text-wrap:balance;margin:0 auto 10px;max-width:36ch;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub)}
@@ -313,10 +312,19 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 .mw-play::before{content:"";position:absolute;left:10px;top:7px;border-left:7px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent}
 .mw-tile:hover .mw-cap,.mw-tile:focus-visible .mw-cap{opacity:1;transform:none}
 @media (hover:none){.mw-cap{opacity:1;transform:none}}
+/* 5:7 frames trim the empty space above and below a 9:16 film; the viewer shows all of it */
+.mw.few .mw-tile{aspect-ratio:5/7}
+.mw.few .mw-media{object-position:50% 28%}
+@media (max-width:599px){.mw.few .mw-grid{grid-template-columns:1fr;gap:18px}} /* phones: one large frame after the other */
 /* Desktop: a 5-column wall, heading in the empty centre cell. Pieces rest muted and light up on hover
    while the others sink a little further into the dark. */
 @media (min-width:900px){
  .mw{height:150vh}
+ /* joined to the story (scroll.js): it overlaps the last screen, pinned and empty, while you move into the flower;
+    links to it land where the wall is complete */
+ .mw.join{height:250vh;margin-top:-100vh;scroll-margin-top:-116vh}
+ .mw.join .mw-tile{opacity:0;visibility:hidden} /* until motionWall.js brings them in */
+ .mw.join .num,.mw.join .mw-hint{opacity:var(--in,0)}
  .mw-stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
  .mw-grid{--s:min(calc((100vh - 170px) / 3), calc((100vw - 220px) / 5.6));grid-template-columns:repeat(5,var(--s));grid-template-rows:repeat(3,var(--s));column-gap:calc(var(--s) * .32);row-gap:calc(var(--s) * .16);padding:0;margin-top:56px}
  /* six pieces around the heading: one at each side, two above and two below it */
@@ -334,6 +342,14 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
  .mw-head{position:absolute;inset:0;display:grid;place-content:center;padding:56px 0 0;pointer-events:none;
    background:radial-gradient(28% 24% at 50% 52%,rgba(7,7,12,.75),transparent 100%)}
  .mw-head>*{text-shadow:var(--halo)}
+ /* one or two pieces: large upright frames either side of the heading */
+ .mw.few .mw-grid{--w:min(calc((100vh - 130px) * .714), 32vw);width:94vw;grid-template-columns:var(--w) var(--w);grid-template-rows:auto;justify-content:space-between;gap:0}
+ .mw.few .mw-tile:nth-child(n){grid-area:auto}
+ .mw.few .mw-media{filter:grayscale(.12) brightness(.74)}
+ .mw.few .mw-tile:hover .mw-media,.mw.few .mw-tile:focus-visible .mw-media{filter:none;transform:scale(1.03)}
+ .mw.few .mw-grid:has(.mw-tile:hover) .mw-tile:not(:hover) .mw-media{filter:grayscale(.4) brightness(.42)}
+ .mw.few .mw-head{background:none;justify-content:center;grid-template-columns:26vw}
+ .mw.few .mw-head h2 i{display:block}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){ .mw{height:auto} .mw-stage{position:relative;height:100vh} }
 

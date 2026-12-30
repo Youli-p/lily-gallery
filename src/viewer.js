@@ -28,13 +28,15 @@ export function startViewer(items, { reduce }) {
   const tileFor = (i) => document.querySelector(`.mw-tile[data-i="${i}"]`);
   const pad = (n) => String(n).padStart(2, '0');
 
-  // Fit the box to the piece's shape within the screen (placeholders and unloaded media assume 4:5).
+  // Fit the box to the piece's shape within the screen (until it loads, its `shape`, or 4:5).
   function fit(aspect) {
     const maxW = innerWidth * (innerWidth < 700 ? 0.92 : 0.8), maxH = innerHeight * 0.74;
     const w = Math.min(maxW, maxH * aspect);
     box.style.width = `${w}px`;
     box.style.height = `${w / aspect}px`;
   }
+
+  const film = (open) => dispatchEvent(new CustomEvent('film', { detail: { open } })); // hushes the music (sound.js)
 
   function render(i) {
     const it = items[i];
@@ -56,7 +58,8 @@ export function startViewer(items, { reduce }) {
       media.innerHTML = `<span>${isVideo(it) ? '▶&nbsp; Your video goes here' : 'Your image goes here'}</span>`;
     }
     box.replaceChildren(media);
-    fit(4 / 5);
+    film(media.tagName === 'VIDEO');
+    fit(it.shape ?? 4 / 5);
     $('.vw-count').textContent = `${pad(i + 1)} / ${pad(items.length)}`;
     $('.vw-title').textContent = it.title;
     $('.vw-kind').textContent = it.kind;
@@ -92,6 +95,7 @@ export function startViewer(items, { reduce }) {
   function close() {
     if (root.hidden) return;
     box.querySelector('video')?.pause();
+    film(false);
     const done = () => {
       root.hidden = true;
       box.replaceChildren();
