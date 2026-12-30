@@ -13,8 +13,9 @@ import * as THREE from 'three';
 //   (in 02 the top chain's middle drops past the middle of the screen; the bottom-right one sags out of its corner)
 //   04 onward: they stay as in the hero (they leave with the flower on the way to Digital Art).
 // The chain's free end is carried like a weight on a hand: a damped spring pulls it toward where scroll puts it,
-// so it has momentum, trails a little and settles, and the chain hanging from it swings with it. The cursor is a
-// small soft ball that nudges the links it passes, so a chain sways a little and settles back.
+// so it has momentum, trails a little and settles, and the chain hanging from it swings with it. The cursor is
+// like a fingertip on heavy metal: it nudges the links it passes, so a chain sways and settles back; the links near
+// it catch a little light; and the ends lean very slightly after it.
 // Chain is fed out of (and back into) the off-screen corner as the distance it has to cover changes, like chain
 // paid out through a hawse hole, so its links never stretch.
 
@@ -35,9 +36,13 @@ const CHAIN = {
   // heavy metal: strong gravity, lots of damping, barely any breeze; its ends follow slowly (follow, per second)
   gravity: 5.0, damping: 0.955, iterations: 28, wind: 0.04, follow: 1.6,
   spring: { k: 10, damp: 0.75 },  // the free end: stiffness (per s²), and damping (1 = no overshoot)
-  // the cursor's push: a soft nudge, not a shove. radius: how close it reaches (world units, at the chain's depth);
-  // soft: how much of the way out of it a link is moved each frame; max: the most a link moves per frame
-  cursor: { radius: 0.22, soft: 0.12, max: 0.008 },
+  // the cursor. radius: how close it reaches (world units, from your line of sight,
+  // so it finds a chain however far in front of the flower it hangs); soft, max: how it presses links
+  // aside (share of the way out each step, and the most per step); grip: how much a passing cursor carries links
+  // along (0–1 per step); top: its fastest useful speed; lean: how far the ends follow it; glint: the light on
+  // links near it; lift: how much of that may be upward. Gravity moves a link 0.00035 a step, so with max × lift below
+  // that the chain keeps its weight: it is nudged and swings, never thrown
+  cursor: { radius: 0.4, soft: 0.12, max: 0.0008, grip: 0.08, top: 2.2, lift: 0.2, lean: 0.04, glint: 0.4 },
   link: { len: 0.12, width: 0.05, tube: 0.0075 },
   sway: { angle: 0.06, speed: 1.1 },
   opacity: 0.85,
@@ -74,15 +79,22 @@ export function createChains(lily, { reduce }) {
     color: 0x1c1830, roughness: 0.2, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.14,
     envMapIntensity: 1.0, transparent: true, opacity: CHAIN.opacity,
   });
+  const glint = { uRay: { value: new THREE.Vector3(0, 0, 1) }, uGlint: { value: 0 } };
   mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, glint);
+    sh.vertexShader = 'uniform vec3 uRay; varying float vNear;\n' + sh.vertexShader;
+    sh.fragmentShader = 'uniform float uGlint; varying float vNear;\n' + sh.fragmentShader;
     // The chains are drawn in front of the flower, as the top layer. They hang at the flower's depth (so they
     // keep their size and swing), but their depth is squeezed into the slice nearest the camera: they always win
     // over the flower, and the links still sit in front of and behind one another, so they still interlock.
     sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      gl_Position.z = mix(gl_Position.z, -gl_Position.w, 0.9);`);
+      gl_Position.z = mix(gl_Position.z, -gl_Position.w, 0.9);
+      vec3 toPT = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz - cameraPosition;
+      toPT -= uRay * dot(toPT, uRay);
+      vNear = exp(-dot(toPT, toPT) * 5.0);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       float fres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.0);
-      gl_FragColor.rgb += vec3(0.82, 0.76, 1.0) * fres * 0.45;`);
+      gl_FragColor.rgb += vec3(0.82, 0.76, 1.0) * (fres * 0.45 + (0.25 + fres) * vNear * uGlint);`);
   };
   const NP = CHAIN.points;
   const runs = CHAIN.runs.map((run) => {
@@ -96,7 +108,7 @@ export function createChains(lily, { reduce }) {
 
   const NK = CHAIN.neck, BL = CHAIN.bloom;
   const neckBase = new THREE.Vector3(...NK.base), axis = new THREE.Vector3(...NK.dir).normalize();
-  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+  const ray = new THREE.Vector3(), right = new THREE.Vector3(), fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   const N0 = new THREE.Vector3(), N1 = new THREE.Vector3(), BC = new THREE.Vector3();
   const A = new THREE.Vector3(), B = new THREE.Vector3(), E = new THREE.Vector3();
   const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), basis = new THREE.Matrix4(), twist = new THREE.Quaternion();
@@ -107,6 +119,8 @@ export function createChains(lily, { reduce }) {
     out.set(x, y, 0.5).unproject(cam).sub(cam.position).normalize();
     return out.multiplyScalar(depth / out.dot(fwd)).add(cam.position);
   };
+  // from the cursor's line of sight to a point, straight across
+  const fromCursor = (p, out) => { out.subVectors(p, cam.position); return out.addScaledVector(ray, -out.dot(ray)); };
   // push a point out of the neck capsule and the bloom ball
   function collide(p) {
     tmp.subVectors(p, N0); tmp2.subVectors(N1, N0);
@@ -125,6 +139,8 @@ export function createChains(lily, { reduce }) {
   const STEP = 1 / 120;
   let last = 0, acc = 0;
   const PT = new THREE.Vector3(), lastPT = new THREE.Vector3(), ET = new THREE.Vector3(), acc3 = new THREE.Vector3();
+  const PV = new THREE.Vector3(), lean = new THREE.Vector2(); // the cursor's speed; how far the ends lean after it
+  let seen = false;
   let pointerOn = false, stir = 0; // stir: 1 while the cursor moves, fading to 0 once it rests (a still cursor pushes nothing)
   return function update(t, { show, bind, rhythm, pointer }) {
     const on = show > 0.01;
@@ -134,6 +150,7 @@ export function createChains(lily, { reduce }) {
     flower.updateMatrixWorld();
     cam.updateMatrixWorld();
     cam.getWorldDirection(fwd);
+    right.setFromMatrixColumn(cam.matrixWorld, 0);
     scaleW = flower.matrixWorld.getMaxScaleOnAxis();
     N0.copy(neckBase).applyMatrix4(flower.matrixWorld);
     N1.copy(neckBase).addScaledVector(axis, NK.length).applyMatrix4(flower.matrixWorld);
@@ -147,14 +164,22 @@ export function createChains(lily, { reduce }) {
     pointerOn = !!pointer && !reduce;
     if (pointerOn) {
       onScreen([pointer.x, pointer.y], depth, PT);
+      if (!seen) { lastPT.copy(PT); seen = true; } // it has just arrived: no speed yet
       const moved = PT.distanceTo(lastPT) > 1e-4;
+      PV.lerp(tmp.subVectors(PT, lastPT).divideScalar(dt).clampLength(0, CHAIN.cursor.top), 0.45);
       lastPT.copy(PT);
       stir = moved ? 1 : stir * Math.exp(-dt * 5);
       if (stir < 0.01) pointerOn = false;
-    } else stir = 0;
+    } else { stir = 0; seen = false; PV.set(0, 0, 0); }
+    const follow = 1 - Math.exp(-dt * 4), held = pointer && !reduce;
+    lean.x += ((held ? pointer.x : 0) - lean.x) * follow; lean.y += ((held ? pointer.y : 0) - lean.y) * follow;
+    ray.subVectors(PT, cam.position).normalize();
+    glint.uRay.value.copy(ray);
+    glint.uGlint.value += ((held ? CHAIN.cursor.glint : 0) - glint.uGlint.value) * follow;
 
     for (const r of runs) {
       onScreen(r.a, depth, A); onScreen(r.b, depth, B);
+      for (const end of [A, B]) end.addScaledVector(right, lean.x * CHAIN.cursor.lean).addScaledVector(cam.up, lean.y * CHAIN.cursor.lean * 0.5);
       // in 03 the ends rock with the flower
       if (!reduce && rhythm > 0) { const s = chainSway(t, rhythm) * 0.6; A.y += s; B.x += s; }
       // the far end: a mass on a damped spring, held at its corner (it moves when the window or the rhythm moves it)
@@ -204,6 +229,13 @@ export function createChains(lily, { reduce }) {
         for (let i = k0 + 1; i < NP; i++) {
           const p = r.p[i], q = r.q[i];
           tmp.subVectors(p, q).multiplyScalar(CHAIN.damping);
+          if (pointerOn) { // a passing cursor carries the links near it along
+            const near = 1 - fromCursor(p, tmp2).length() / CHAIN.cursor.radius;
+            if (near > 0) {
+              tmp2.copy(PV).multiplyScalar(h); if (tmp2.y > 0) tmp2.y *= CHAIN.cursor.lift;
+              tmp.lerp(tmp2, CHAIN.cursor.grip * stir * near);
+            }
+          }
           q.copy(p);
           p.add(tmp);
           p.y -= CHAIN.gravity * h * h;
@@ -239,10 +271,11 @@ export function createChains(lily, { reduce }) {
           for (let i = k0 + 1; i < NP - 1; i++) {
             collide(r.p[i]);
             if (pointerOn && it === 0) { // the cursor nudges links aside, gently, once a frame
-              tmp.subVectors(r.p[i], PT);
+              fromCursor(r.p[i], tmp);
               const d = tmp.length(), C = CHAIN.cursor;
               if (d < C.radius && d > 1e-6) {
                 const t = 1 - d / C.radius; // stronger nearer the middle, fading to nothing at the edge
+                if (tmp.y > 0) tmp.y *= C.lift;
                 r.p[i].addScaledVector(tmp, stir * Math.min(C.max, (C.radius - d) * C.soft * t) / d);
               }
             }

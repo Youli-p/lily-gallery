@@ -55,7 +55,7 @@ export function startViewer(items, { reduce }) {
       media = document.createElement('div');
       media.className = 'vw-ph';
       media.style.background = artBackground(i);
-      media.innerHTML = `<span>${isVideo(it) ? '▶&nbsp; Your video goes here' : 'Your image goes here'}</span>`;
+      media.innerHTML = `<span>Coming soon</span>`;
     }
     box.replaceChildren(media);
     film(media.tagName === 'VIDEO');

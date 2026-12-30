@@ -9,6 +9,7 @@ import { createDust } from './dust.js';
 import { createGarden } from './garden.js';
 import { createLight } from './light.js';
 import { startMotionWall } from './motionWall.js';
+import { createJump, land } from './jump.js';
 
 // Where the flower sits in each part of the page. After Noomo, the story lines sit near the middle of the screen and
 // the flower floats large above and behind them, drifting left and right from line to line.
@@ -28,8 +29,8 @@ const WIDE = {
 //   sy: where it grows (the seed's own spot)   rise: how far it lifts as it grows, to clear the text below
 //   centre: how far the seed has come down by then, toward the middle, between the thoughts
 const REGROWN = {
-  wide:   { orbit: 1.57, camR: 6.4, camY: 2.2, sy: 0.05, rise: 0.19, centre: 0.24 },
-  narrow: { orbit: 1.57, camR: 10.4, camY: 3, sy: -0.15, rise: 0.1, centre: 0 }, // phones: it stays put, above the thoughts
+  wide:   { orbit: 1.57, camR: 5.0, camY: 1.72, sy: 0.05, rise: 0.24, centre: 0.24 },
+  narrow: { orbit: 1.57, camR: 8.2, camY: 2.37, sy: -0.15, rise: 0.1, centre: 0 }, // phones: it stays put, above the thoughts
   turns: 1.6, // how many times it turns, from the bud to Digital Art
   // its stem in the flower's own space (measured on the model: a point on it, and the way up), stood upright on screen,
   // leaning a touch toward you; the bloom's height above that point is what sits at `sy`
@@ -100,6 +101,7 @@ export function startSite(lily, { reduce }) {
   const FIN = { ...P.hero, ...MOOD.hero, ...GUIDE.hero, sy: P === WIDE ? -0.15 : -0.17 };
   const FIN_KEYS = Object.keys(FIN);
   const clamp01 = (x) => Math.min(1, Math.max(0, x)), smooth = (x) => x * x * (3 - 2 * x);
+  const canvas = lily.renderer.domElement; let soft = 0; // soft: how far out of focus the scene is (px)
   let pastArt = false; // from Digital Art onward the story's flower, chains and seed are put away
 
   lily.ready
@@ -168,7 +170,7 @@ export function startSite(lily, { reduce }) {
     const onSeed = morph.light * morph.seed * (1 - morph.leave), over = smooth(enter);
     const gl = (state.gl + (0.075 - state.gl) * morph.open) * (1 - onSeed), gw = state.gw + (0.11 - state.gw) * morph.dust * (1 - morph.open) + (0.36 - state.gw) * morph.open;
     light(t, { amount: gl + (0.05 * pass.wall - gl) * over, width: (gw + (0.55 - gw) * over) * (P === WIDE ? 1 : 0.7), length: 0.8 - 0.5 * morph.dust * (1 - morph.open), mood, // (over the seed it stops short of its foot)
-      veil: smooth(clamp01((enter - 0.38) / 0.6)) * (1 - pass.lift), heart: 0.07 * Math.sin(Math.PI * clamp01((enter - 0.3) / 0.7)) });
+      veil: smooth(clamp01((enter - (joined ? 0.46 : 0.38)) / (joined ? 0.44 : 0.6))) * (1 - pass.lift), heart: 0.07 * Math.sin(Math.PI * clamp01((enter - 0.3) / 0.7)) });
     chains(t, { show: !pastArt ? 1 - away : 0, bind: state.bind, rhythm: state.rhythm,
       pointer: pointer.on ? { x: pointer.tx, y: pointer.ty } : null });
     // the seed swells out of the sunken flower's spot and floats up to its place
@@ -176,6 +178,10 @@ export function startSite(lily, { reduce }) {
       show: !pastArt ? morph.seed : 0, grow: morph.grow, light: morph.light, leave: morph.leave, mood });
     dust(t, broken, undefined, seed.place); // in the seed scene the flower breaks into points of light (and gathers again at the end)
     garden({ draw: morph.garden, show: pastArt ? 0 : 1 - away, words: gardenWords, near: reduce ? 0 : smooth(enter) });
+    // computers: as you come close the flower slips out of focus into its own light, and the pieces come into focus out of
+    // it (motionWall.js), so the veil closes over something already soft
+    const blur = joined && enter < 0.995 ? Math.round(56 * smooth(clamp01((enter - 0.42) / 0.38))) / 2 : 0;
+    if (blur !== soft) { soft = blur; canvas.style.filter = blur ? `blur(${blur}px)` : ''; }
     lily.render();
     if (saved) Object.assign(state, saved);
     requestAnimationFrame(frame);
@@ -189,10 +195,11 @@ export function startSite(lily, { reduce }) {
     gsap.ticker.lagSmoothing(0);
     // the page stays put while the artwork viewer is open
     addEventListener('viewer', (e) => (e.detail.open ? lenis.stop() : lenis.start()));
-    // the logo glides back to the top, quicker the closer you already are
+    const jump = createJump({ lenis });
+    // the logo goes back to the top the same way
     addEventListener('go-top', (e) => {
       e.preventDefault();
-      lenis.scrollTo(0, { duration: Math.min(2.4, 0.8 + scrollY / innerHeight * 0.08), easing: (t) => 1 - Math.pow(1 - t, 4) });
+      jump(null);
     });
     // and while the opening plays
     if (document.documentElement.classList.contains('intro-on')) { lenis.stop(); addEventListener('intro:done', () => lenis.start(), { once: true }); }
@@ -293,7 +300,8 @@ export function startSite(lily, { reduce }) {
   document.querySelectorAll('.mw-head h2, .mw-sub').forEach((el) => playOnEnter(el, joined ? { reduce, trigger: '#art', start: 'top -58%', end: 'top -95%' } : { reduce }));
   startMotionWall({ reduce, joined });
   gsap.utils.toArray('.card').forEach((el, i) => gsap.from(el, {
-    opacity: 0, y: 40, duration: 0.8, delay: (i % 3) * 0.08, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' },
+    opacity: 0, y: 40, duration: 0.8, delay: (i % 2) * 0.08, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' },
   }));
   gsap.from('.word span', { yPercent: 30, opacity: 0, stagger: 0.12, duration: 1.2, ease: 'power3.out' });
+  return { land: (el) => land(el, null) };
 }

@@ -8,7 +8,7 @@
   --ink:#eeedf6;--ink-2:#c8c6d6;--sub:#a3a1b6;--soft:#a3a1b6;--pink:#f2c4dc;
   --sans:"Urbanist",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;
   /* Sizes: one step per role */
-  --t-hero:clamp(46px,6.4vw,104px);  /* the hero headline: one use */
+  --t-hero:clamp(40px,5vw,82px);   /* the hero headline: one use */
   --t-title:clamp(44px,6vw,88px);     /* display: section titles, the contact line */
   --t-head:clamp(30px,3.7vw,56px);    /* headline: story lines, thought titles, the about quote, the hero links, the footer name */
   --t-lead:clamp(18px,1.5vw,22px);    /* lead: statement, story subtitles, section intros, the thoughts' text */
@@ -79,8 +79,8 @@ nav .cta .arr{display:inline-block;color:var(--pink);transition:transform .35s c
 main{position:relative;z-index:2;overflow-x:clip} /* words slide in from the side; never let them widen the page */
 .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:90px 16px 40px;position:relative}
 /* the name and field, small above the headline, on a soft veil so it reads over the flower's stem and leaves */
-.kicker{position:relative;isolation:isolate;margin:0 0 clamp(14px,2.4vh,24px);font-size:var(--t-lead);font-weight:500;line-height:var(--lh-ui);letter-spacing:var(--tr-ui);color:var(--ink-2);text-shadow:var(--halo)}
-.kicker::before{content:"";position:absolute;inset:-160% 8%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(7,7,12,.82),rgba(7,7,12,.6) 60%,rgba(7,7,12,0))}
+.kicker{position:relative;isolation:isolate;margin:0 0 clamp(10px,1.8vh,18px);font-size:var(--t-head);font-weight:500;line-height:var(--lh-head);letter-spacing:var(--tr-display);color:var(--ink-2);text-shadow:var(--halo)}
+.kicker::before{content:"";position:absolute;inset:-60% 8%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(7,7,12,.82),rgba(7,7,12,.6) 60%,rgba(7,7,12,0))}
 /* the headline: the end of it in the pink italic of the story lines */
 .word{font-weight:500;font-size:var(--t-hero);line-height:1;letter-spacing:var(--tr-display);margin:0;color:var(--ink);text-shadow:0 2px 30px rgba(5,5,10,.7);position:relative;z-index:1}
 .word span{display:block}
@@ -140,7 +140,7 @@ a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:foc
 .story-sub{margin:clamp(20px,2.9vh,32px) auto 0;max-width:38ch;text-wrap:balance;font-size:var(--t-lead);line-height:var(--lh-lead);color:var(--sub);text-shadow:var(--halo)}
 .doors,.line{text-shadow:var(--halo)}
 /* Hero: the open flower fills the upper part of the screen; the name and links sit along the bottom. */
-.hero{place-items:end center;padding-bottom:max(44px,6.5vh)}
+.hero{place-items:end center;padding-bottom:max(84px,10.5vh)} /* room for the scroll hint below the links */
 /* phones: the name and links sit higher, nearer the middle of the screen */
 @media (max-width:899px){.hero{padding-bottom:max(120px,19vh)}}
 @media (min-width:900px){
@@ -148,6 +148,12 @@ a:is(:hover,:focus-visible,:active) .ic .st{stroke-dashoffset:0}a:is(:hover,:foc
 }
 .sec{padding:clamp(70px,10vw,130px) 0;position:relative}
 .sec::before{content:"";position:absolute;inset:0;background:rgba(7,7,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:-1;border-top:1px solid var(--line)}
+/* 02 comes up out of the wall's light, with no edge between them */
+#side::before{border-top:0;mask:linear-gradient(transparent,#000 min(34vh,300px));-webkit-mask:linear-gradient(transparent,#000 min(34vh,300px))}
+/* a long jump dips through the story's light (jump.js) */
+.jump{position:fixed;inset:0;z-index:19;opacity:0;transition:opacity .5s cubic-bezier(.4,0,.3,1);background:radial-gradient(60% 75% at 50% 0,#1d1a38,transparent 100%) #07070c}
+.jump.on{opacity:1}.jump.off{transition:opacity .9s cubic-bezier(.4,0,.2,1);pointer-events:none}
+section:focus{outline:none}
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
 
 .head h2{font-size:var(--t-title);line-height:var(--lh-display);margin:12px 0 0;font-weight:500;letter-spacing:var(--tr-display)}
@@ -271,6 +277,14 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 .debug main,.debug footer,.debug nav{display:none}
 .debug canvas#c{pointer-events:auto}
 
+/* the hint to scroll (cue.js) */
+.cue{position:fixed;left:50%;bottom:14px;z-index:5;width:1px;height:52px;pointer-events:none;opacity:0;transition:opacity .9s ease;background:linear-gradient(rgba(238,237,246,.1),rgba(238,237,246,.8))}
+.cue.on{opacity:1}
+.cue svg{position:absolute;left:-7px;top:0;width:15px;height:22px;fill:var(--pink);filter:drop-shadow(0 0 5px rgba(7,7,12,.9));animation:cue 3.2s cubic-bezier(.45,.05,.5,1) infinite}
+@keyframes cue{0%{opacity:0;transform:translate(0,-8px) rotate(-24deg)}22%{opacity:.95}45%{transform:translate(4px,12px) rotate(20deg)}72%{opacity:.95;transform:translate(-3px,27px) rotate(-16deg)}100%{opacity:0;transform:translate(0,40px) rotate(6deg)}}
+@media(max-width:899px){.cue{bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px))}} /* above the two floating buttons */
+@media(prefers-reduced-motion:reduce){.cue svg{top:18px}}
+
 /* custom cursor (cursor.js): small liquid-glass bubble + centre dot; only on devices with a real mouse.
    The root sits exactly on the pointer; everything inside is centred on that point.
    State classes are prefixed is- so they never pick up page styles such as the gallery's .card. */
@@ -328,7 +342,7 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
 @media (hover:none){.mw-cap{opacity:1;transform:none}}
 /* 5:7 frames trim the empty space above and below a 9:16 film; the viewer shows all of it */
 .mw.few .mw-tile{aspect-ratio:5/7}
-.mw.few .mw-media{object-position:50% 28%}
+.mw-media{object-position:50% 28%}
 @media (max-width:599px){.mw.few .mw-grid{grid-template-columns:1fr;gap:18px}} /* phones: one large frame after the other */
 /* Desktop: a 5-column wall, heading in the empty centre cell. Pieces rest muted and light up on hover
    while the others sink a little further into the dark. */
@@ -343,11 +357,11 @@ footer{position:relative;z-index:2;background:#05050a;border-top:1px solid var(-
  .mw-grid{--s:min(calc((100vh - 170px) / 3), calc((100vw - 220px) / 5.6));grid-template-columns:repeat(5,var(--s));grid-template-rows:repeat(3,var(--s));column-gap:calc(var(--s) * .32);row-gap:calc(var(--s) * .16);padding:0;margin-top:56px}
  /* six pieces around the heading: one at each side, two above and two below it */
  .mw-tile:nth-child(1){grid-area:2/1}
- .mw-tile:nth-child(2){grid-area:1/2}
- .mw-tile:nth-child(3){grid-area:3/2}
- .mw-tile:nth-child(4){grid-area:1/4}
- .mw-tile:nth-child(5){grid-area:3/4}
- .mw-tile:nth-child(6){grid-area:2/5}
+ .mw-tile:nth-child(2){grid-area:2/5}
+ .mw-tile:nth-child(3){grid-area:1/2}
+ .mw-tile:nth-child(4){grid-area:3/4}
+ .mw-tile:nth-child(5){grid-area:3/2}
+ .mw-tile:nth-child(6){grid-area:1/4}
  .mw-tile:nth-child(n+7){display:none}
  .mw-media{filter:grayscale(.45) brightness(var(--dim,.6)) contrast(1.05)}
  .mw-tile:hover .mw-media,.mw-tile:focus-visible .mw-media{filter:none;transform:scale(1.06)}

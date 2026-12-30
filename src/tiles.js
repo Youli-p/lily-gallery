@@ -16,13 +16,11 @@ const PAL = [
 export const ART = [
   { title: 'Butterflies in my stomach', kind: 'Animated poem', src: '/art/butterflies.mp4', poster: '/art/butterflies.jpg', from: 8.6, shape: 9 / 16 },
   { title: 'White Christmas', kind: 'Animated advent calendar', src: '/art/white-christmas.mp4', poster: '/art/white-christmas.jpg', from: 23.6, shape: 9 / 16 },
-  // waiting for their files:
-  // { title: 'Lost Blue-White Country', kind: 'Travel film', type: 'video' },
-  // { title: 'Yolo, digital traveller', kind: 'AI character', type: 'image' },
-  // { title: 'Godzilla Said', kind: 'Motion poster', type: 'video' },
-  // { title: 'Baby Lamb', kind: 'Character IP', type: 'image' },
-  // { title: 'Glass Lily', kind: '3D study', type: 'video' },
-  // { title: 'Night Garden', kind: 'Animation loop', type: 'video' },
+  // still to come: a coloured placeholder until there is a src
+  { title: 'Lost Blue-White Country', kind: 'Travel film, coming soon', type: 'video' },
+  { title: 'Yolo, digital traveller', kind: 'AI character, coming soon', type: 'image' },
+  { title: 'Baby Lamb', kind: 'Character IP, coming soon', type: 'image' },
+  { title: 'Glass Lily', kind: '3D study, coming soon', type: 'video' },
 ];
 
 export const isVideo = (it) => (it.src ? /\.(mp4|webm|mov|m4v)$/i.test(it.src) : it.type === 'video');
@@ -86,8 +84,7 @@ export const SIDE = [
 // cover and a page. With none left, the row disappears.
 export const GROWING = [
   ['Fragments', 'Collage journal web app'],
-  ['Answer-book Bottle', 'Rednote mini-tool'],
-  // ['哥斯拉说', 'Essay column'],
+  ['Answer-book Bottle', 'Mini-tool'],
 ];
 
 // closed lily buds in the garden's fine lines: the second is a little further along, its petals starting to part
@@ -120,10 +117,21 @@ export function artGradient(i) {
   return { a, b, x: 20 + ((i * 37) % 60), y: 20 + ((i * 53) % 50), angle: 140 + i * 25 };
 }
 
-// moving covers load as their card comes near, and play only while it is on screen (stills for reduced motion)
-const covers = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new IntersectionObserver((list) => {
-  for (const { target: v, isIntersecting } of list) if (isIntersecting) v.play().catch(() => {}); else v.pause();
-}, { rootMargin: '120px 0px' });
+// Moving covers: one plays at a time (two at once halve the frame rate): the card under the mouse, or else the first on
+// screen. The others hold their frame. A film loads the first time it plays (stills for reduced motion).
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, films = [], onScreen = new Set();
+let over = null, playing = null;
+function playOne() {
+  const want = over ?? films.find((v) => onScreen.has(v)) ?? null;
+  if (want === playing) return;
+  playing?.pause();
+  playing = want;
+  want?.play().catch(() => {});
+}
+const covers = still ? null : new IntersectionObserver((list) => {
+  for (const { target: v, isIntersecting } of list) if (isIntersecting) onScreen.add(v); else onScreen.delete(v);
+  playOne();
+}, { threshold: 0.6 });
 
 function makeTile([title, kind, image, page, video], i) {
   const card = document.createElement('a');
@@ -139,7 +147,10 @@ function makeTile([title, kind, image, page, video], i) {
     Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: image, src: video });
     v.setAttribute('aria-hidden', 'true');
     art.append(v);
+    films.push(v);
     covers.observe(v);
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { over = v; playOne(); } });
+    card.addEventListener('pointerleave', () => { over = null; playOne(); });
   }
   const meta = document.createElement('div');
   meta.className = 'meta';

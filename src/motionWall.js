@@ -29,17 +29,18 @@ export function startMotionWall({ reduce, joined }) {
       x: (i, el) => off(el).x * (1 - start(el)) * 1.1,
       y: (i, el) => off(el).y * (1 - start(el)) * 1.5,
       autoAlpha: 0,
+      filter: joined ? 'blur(14px)' : 'blur(0px)', // out of focus, like the flower they come from
     }, {
-      scale: 1, x: 0, y: 0, autoAlpha: 1,
+      scale: 1, x: 0, y: 0, autoAlpha: 1, filter: 'blur(0px)',
       ease: 'power2.out',
       stagger: { each: 0.03, from: 'edges' }, // inner pieces lead, the outer ones arrive a breath later
-      scrollTrigger: { trigger: '#art', start: joined ? 'top -42%' : 'top 85%', end: joined ? 'top -108%' : 'top top', scrub: 1.4, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: '#art', start: joined ? 'top -36%' : 'top 85%', end: joined ? 'top -108%' : 'top top', scrub: 1.4, invalidateOnRefresh: true },
     });
 
     // joined to the story (scroll.js): the small lines and the faint grid come in with the pieces, out of the same light
     if (joined) gsap.fromTo('#art', { '--in': 0 }, { '--in': 1, ease: 'none', scrollTrigger: { trigger: '#art', start: 'top -70%', end: 'top -108%', scrub: true } });
 
-    return () => gsap.set(tiles, { clearProps: 'transform,opacity,visibility' });
+    return () => gsap.set(tiles, { clearProps: 'transform,opacity,visibility,filter' });
   });
 
   if (!reduce) {
